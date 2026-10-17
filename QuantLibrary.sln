@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36408.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "QuantLibrary", "QuantLibrary.vcxproj", "{B67C6004-FBB5-4827-81E4-3191239433BB}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "QuantLibraryTests", "..\QuantLibraryTests\QuantLibraryTests.vcxproj", "{BD376840-A348-EF4D-359F-B94FD5853F6F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Éléments de solution", "Éléments de solution", "{9C8CB701-102D-CF49-A3E0-89AC09D42C2C}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Debug|x64.ActiveCfg = Debug|x64
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Debug|x64.Build.0 = Debug|x64
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Debug|x86.ActiveCfg = Debug|Win32
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Debug|x86.Build.0 = Debug|Win32
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Release|x64.ActiveCfg = Release|x64
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Release|x64.Build.0 = Release|x64
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Release|x86.ActiveCfg = Release|Win32
+		{B67C6004-FBB5-4827-81E4-3191239433BB}.Release|x86.Build.0 = Release|Win32
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Debug|x64.ActiveCfg = Debug|x64
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Debug|x64.Build.0 = Debug|x64
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Debug|x86.ActiveCfg = Debug|Win32
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Debug|x86.Build.0 = Debug|Win32
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Release|x64.ActiveCfg = Release|x64
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Release|x64.Build.0 = Release|x64
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Release|x86.ActiveCfg = Release|Win32
+		{BD376840-A348-EF4D-359F-B94FD5853F6F}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {AACC62F4-7132-44C1-9DEB-B500E697E3FC}
+	EndGlobalSection
+EndGlobal

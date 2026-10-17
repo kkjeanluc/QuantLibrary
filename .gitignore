@@ -1,0 +1,32 @@
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Fichiers de compilation
+x64/
+x86/
+Debug/
+Release/
+build/
+out/
+*.obj
+*.pdb
+*.ilk
+*.pch
+*.idb
+*.tlog
+*.lastbuildstate
+*.exe
+*.dll
+*.lib
+*.exp
+*.ipch
+
+# Fichiers temporaires
+*.log
+*.tmp
+*.cache

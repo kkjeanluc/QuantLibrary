@@ -1,0 +1,201 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{b67c6004-fbb5-4827-81e4-3191239433bb}</ProjectGuid>
+    <RootNamespace>QuantLibrary</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalUsingDirectories>
+      </AdditionalUsingDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Core\Calendar.cpp" />
+    <ClCompile Include="Core\Date.cpp" />
+    <ClCompile Include="Core\DayCounter.cpp" />
+    <ClCompile Include="Core\FranceCalendar.cpp" />
+    <ClCompile Include="Core\RandomGenerator.cpp" />
+    <ClCompile Include="Core\Schedule.cpp" />
+    <ClCompile Include="Core\TARGETCalendar.cpp" />
+    <ClCompile Include="Core\Period.cpp" />
+    <ClCompile Include="Curves\Curve.cpp" />
+    <ClCompile Include="Curves\Interpolation.cpp" />
+    <ClCompile Include="Instruments\Deposit.cpp" />
+    <ClCompile Include="Instruments\DepositRateHelper.cpp" />
+    <ClCompile Include="Instruments\FRA.cpp" />
+    <ClCompile Include="InterestRateIndexes\Euribor3M.cpp" />
+    <ClCompile Include="Instruments\Instrument.cpp" />
+    <ClCompile Include="InterestRateIndexes\ESTER.cpp" />
+    <ClCompile Include="InterestRateIndexes\IBORIndex.cpp" />
+    <ClCompile Include="InterestRateIndexes\InterestRateIndex.cpp" />
+    <ClCompile Include="InterestRateIndexes\OvernightIndex.cpp" />
+    <ClCompile Include="Market\MarketData.cpp" />
+    <ClCompile Include="Market\YieldCurve.cpp" />
+    <ClCompile Include="Models\BlackScholesModel.cpp" />
+    <ClCompile Include="Models\HullWhiteModel.cpp" />
+    <ClCompile Include="Payoffs\EuropeanPayoff.cpp" />
+    <ClCompile Include="Payoffs\Payoff.cpp" />
+    <ClCompile Include="Pricing\Pricer.cpp" />
+    <ClCompile Include="Products\Option.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Core\BusinessDayConvention.h" />
+    <ClInclude Include="Core\Calendar.h" />
+    <ClInclude Include="Core\Schedule.h" />
+    <ClInclude Include="Curves\Bootstrapper.h" />
+    <ClInclude Include="Curves\CurveGrid.h" />
+    <ClInclude Include="Core\Date.h" />
+    <ClInclude Include="Core\DayCounter.h" />
+    <ClInclude Include="Core\FixedHoliday.h" />
+    <ClInclude Include="Core\FranceCalendar.h" />
+    <ClInclude Include="Curves\Grid.h" />
+    <ClInclude Include="Core\Period.h" />
+    <ClInclude Include="Core\RandomGenerator.h" />
+    <ClInclude Include="Core\TARGETCalendar.h" />
+    <ClInclude Include="Core\Weekdays.h" />
+    <ClInclude Include="Curves\Curve.h" />
+    <ClInclude Include="Curves\Interpolation.h" />
+    <ClInclude Include="Curves\OISBootstrapper.h" />
+    <ClInclude Include="Instruments\Deposit.h" />
+    <ClInclude Include="Instruments\DepositRateHelper.h" />
+    <ClInclude Include="Instruments\FRA.h" />
+    <ClInclude Include="InterestRateIndexes\Euribor3M.h" />
+    <ClInclude Include="Instruments\Instrument.h" />
+    <ClInclude Include="InterestRateIndexes\ESTER.h" />
+    <ClInclude Include="InterestRateIndexes\IBORIndex.h" />
+    <ClInclude Include="InterestRateIndexes\InterestRateIndex.h" />
+    <ClInclude Include="InterestRateIndexes\OvernightIndex.h" />
+    <ClInclude Include="Market\MarketData.h" />
+    <ClInclude Include="Market\YieldCurve.h" />
+    <ClInclude Include="Methods\AnalyticMethod.h" />
+    <ClInclude Include="Methods\BlackScholesAnalytic.h" />
+    <ClInclude Include="Methods\PricingMethod.h" />
+    <ClInclude Include="Models\BlackScholesModel.h" />
+    <ClInclude Include="Models\HullWhiteModel.h" />
+    <ClInclude Include="Models\PricingModel.h" />
+    <ClInclude Include="Payoffs\EuropeanPayoff.h" />
+    <ClInclude Include="Payoffs\Payoff.h" />
+    <ClInclude Include="Pricing\Pricer.h" />
+    <ClInclude Include="Products\Option.h" />
+    <ClInclude Include="Products\OptionType.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
