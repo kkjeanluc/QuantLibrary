@@ -61,7 +61,7 @@ namespace Quant
             interpolatedPoints.push_back(point);
         }
 
-        return Curve(interpolatedPoints);
+        return Curve(interpolatedPoints,curve.referenceDate());
     }
     Curve Interpolation::logLinear(const Curve& curve,const CurveGrid& curveGrid)
     {
@@ -138,7 +138,7 @@ namespace Quant
             interpolatedPoints.push_back(point);
         }
 
-        return Curve(interpolatedPoints);
+        return Curve(interpolatedPoints, curve.referenceDate());
     }
     double Interpolation::extrapolateLinear(const Curve& curve,double time)
     {
