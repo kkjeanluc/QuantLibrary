@@ -12,7 +12,7 @@ namespace Quant
     CurvePoint DepositRateHelper::curvePoint(const DayCounter& curveDayCounter, DayCounter::DayCountConvention convention) const
     {
         const double time = curveDayCounter.yearFraction(curve_.referenceDate(), deposit_.maturityDate(), convention);
-        return CurvePoint{ time, discountFactor() };
+        return CurvePoint{ deposit_.maturityDate(), time, discountFactor()};
         
     }
 

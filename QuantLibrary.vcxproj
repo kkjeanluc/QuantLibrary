@@ -139,6 +139,7 @@
     <ClCompile Include="Instruments\Deposit.cpp" />
     <ClCompile Include="Instruments\DepositRateHelper.cpp" />
     <ClCompile Include="Instruments\FRA.cpp" />
+    <ClCompile Include="Instruments\FRAHelper.cpp" />
     <ClCompile Include="InterestRateIndexes\Euribor3M.cpp" />
     <ClCompile Include="Instruments\Instrument.cpp" />
     <ClCompile Include="InterestRateIndexes\ESTER.cpp" />
@@ -175,6 +176,7 @@
     <ClInclude Include="Instruments\Deposit.h" />
     <ClInclude Include="Instruments\DepositRateHelper.h" />
     <ClInclude Include="Instruments\FRA.h" />
+    <ClInclude Include="Instruments\FRAHelper.h" />
     <ClInclude Include="InterestRateIndexes\Euribor3M.h" />
     <ClInclude Include="Instruments\Instrument.h" />
     <ClInclude Include="InterestRateIndexes\ESTER.h" />

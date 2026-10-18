@@ -6,9 +6,14 @@ namespace Quant
 {
 	struct CurvePoint
 	{
+		Date maturity;
 		double time;
 		double value;
-
+		CurvePoint(const Date& maturity, double time, double value)
+			: maturity(maturity), time(time), value(value)
+		{
+		}
+	
 	};
 
 	class Curve 
@@ -21,7 +26,9 @@ namespace Quant
 		 void addPoint(const CurvePoint& point);
 		 void removePoint(double time);
 		  bool findMaturity(double time) const;
+		  bool findMaturity(const Date& date) const;
 		  CurvePoint findPoint(double time) const;
+		  CurvePoint findPoint(const Date& date) const;
 		  CurvePoint nextPoint(double time) const;
 		  CurvePoint prevPoint(double time) const;
 		  std::size_t size() const;

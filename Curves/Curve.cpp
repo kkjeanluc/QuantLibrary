@@ -37,45 +37,83 @@ namespace Quant
 
 		}
 	}
-	 CurvePoint Curve::findPoint(double time)  const
-	{
-		auto it = std::lower_bound(
-			curve_.begin(),
-			curve_.end(),
-			time,
-			[](const CurvePoint& a, double time)
+	 
+	 CurvePoint Curve::findPoint(double time) const
+	 {
+		 const double tolerance = 1e-10;
 
-			{
-				return a.time < time;
-			});
+		 auto it = std::lower_bound(
+			 curve_.begin(),
+			 curve_.end(),
+			 time,
+			 [](const CurvePoint& point, double t)
+			 {
+				 return point.time < t;
+			 });
 
-		if (it != curve_.end() && it->time == time)
-		{		
-			return *it;
-		}
+		 if (it != curve_.end() &&
+			 std::abs(it->time - time) < tolerance)
+		 {
+			 return *it;
+		 }
 
-		throw std::out_of_range("Curve point not found");
-	}
+		 if (it != curve_.begin())
+		 {
+			 auto prev = it - 1;
 
-	 bool Curve::findMaturity(double time)  const
-	{
-		auto it = std::lower_bound(
-			curve_.begin(),
-			curve_.end(),
-			time,
-			[](const CurvePoint& a, double time)
+			 if (std::abs(prev->time - time) < tolerance)
+			 {
+				 return *prev;
+			 }
+		 }
 
-			{
-				return a.time < time;
-			});
+		 throw std::out_of_range("Curve point not found");
+	 }
 
-		if (it != curve_.end() && it->time == time)
-		{
-			return true;
-		}
+	 bool Curve::findMaturity(double time) const
+	 {
+		 const double tolerance = 1e-10;
 
-		return false;// std::out_of_range("Curve point not found");
-	}
+		 auto it = std::lower_bound(
+			 curve_.begin(),
+			 curve_.end(),
+			 time,
+			 [](const CurvePoint& point, double t)
+			 {
+				 return point.time < t;
+			 });
+
+		 if (it != curve_.end() &&
+			 std::abs(it->time - time) < tolerance)
+		 {
+			 return true;
+		 }
+
+		 // Vérifier également le point précédent :
+		 // le point le plus proche peut se situer juste avant time.
+		 if (it != curve_.begin())
+		 {
+			 --it;
+
+			 if (std::abs(it->time - time) < tolerance)
+				 return true;
+		 }
+
+		 return false;
+	 }
+
+	 bool Curve::findMaturity(const Date& date) const
+	 {
+		 auto it = std::find_if(
+			 curve_.begin(),
+			 curve_.end(),
+			 [&date](const CurvePoint& point)
+			 {
+				 return point.maturity == date;
+			 });
+
+		 return it != curve_.end();
+	 }
 	 CurvePoint Curve::nextPoint(double time)  const
 	{
 		auto it = std::lower_bound(
