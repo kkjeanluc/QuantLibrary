@@ -10,7 +10,6 @@
 #include <memory>
 #include <string>
 #include <stdexcept>
-
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace QuantLibraryTests

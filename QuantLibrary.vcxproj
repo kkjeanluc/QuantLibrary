@@ -138,6 +138,7 @@
     <ClCompile Include="Curves\Interpolation.cpp" />
     <ClCompile Include="Instruments\Deposit.cpp" />
     <ClCompile Include="Instruments\DepositRateHelper.cpp" />
+    <ClCompile Include="Instruments\FixedLeg.cpp" />
     <ClCompile Include="Instruments\FRA.cpp" />
     <ClCompile Include="Instruments\FRAHelper.cpp" />
     <ClCompile Include="InterestRateIndexes\Euribor3M.cpp" />
@@ -173,8 +174,10 @@
     <ClInclude Include="Curves\Curve.h" />
     <ClInclude Include="Curves\Interpolation.h" />
     <ClInclude Include="Curves\OISBootstrapper.h" />
+    <ClInclude Include="Instruments\CashFlow.h" />
     <ClInclude Include="Instruments\Deposit.h" />
     <ClInclude Include="Instruments\DepositRateHelper.h" />
+    <ClInclude Include="Instruments\FixedLeg.h" />
     <ClInclude Include="Instruments\FRA.h" />
     <ClInclude Include="Instruments\FRAHelper.h" />
     <ClInclude Include="InterestRateIndexes\Euribor3M.h" />
