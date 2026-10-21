@@ -1,5 +1,4 @@
 #pragma once
-
 #include <vector>
 #include "FixedLeg.h"
 #include "OvernightLeg.h"

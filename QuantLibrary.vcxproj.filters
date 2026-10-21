@@ -108,6 +108,9 @@
     <ClCompile Include="Instruments\OvernightLeg.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
+    <ClCompile Include="Instruments\OISSwap.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Products\Option.h">

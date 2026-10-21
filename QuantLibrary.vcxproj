@@ -142,6 +142,7 @@
     <ClCompile Include="Instruments\FloatingLeg.cpp" />
     <ClCompile Include="Instruments\FRA.cpp" />
     <ClCompile Include="Instruments\FRAHelper.cpp" />
+    <ClCompile Include="Instruments\OISSwap.cpp" />
     <ClCompile Include="Instruments\OvernightLeg.cpp" />
     <ClCompile Include="InterestRateIndexes\Euribor3M.cpp" />
     <ClCompile Include="Instruments\Instrument.cpp" />
