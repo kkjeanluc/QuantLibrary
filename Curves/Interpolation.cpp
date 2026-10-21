@@ -208,6 +208,18 @@ namespace Quant
             + weight * (std::log(next.value) - std::log(prev.value))
         );
     }
+    double Interpolation::logLinear(const Curve& curve, const Date& date, DayCounter::DayCountConvention convention)
+    {
+        if (curve.findMaturity(date)) {
+            return curve.findPoint(date).value;
+        }
+
+        const DayCounter dayCounter;
+
+        const double time = dayCounter.yearFraction(curve.referenceDate(), date, convention);
+
+            return logLinear(curve, time);
+    }
     double Interpolation::extrapolateLinear(const Curve& curve,double time)
     {
         const auto& points = curve.curve();
@@ -255,6 +267,7 @@ namespace Quant
     double Interpolation::periodConversion(const Period& period,const Date& referenceDate, DayCounter::DayCountConvention convention)
     {
         const Date maturity = referenceDate.addPeriod(period);
+
 
         const DayCounter dayCounter;
 

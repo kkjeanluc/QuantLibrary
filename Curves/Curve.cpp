@@ -1,6 +1,7 @@
 #include "Curve.h"
 #include <algorithm>
 #include <stdexcept>
+#include <cmath>
 namespace Quant
 {
 	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate):
@@ -26,16 +27,28 @@ namespace Quant
 	}
 	void Curve::removePoint(double time)
 	{
-		for (auto i = curve_.begin();i != curve_.end();i++)
+		const double tolerance = 1e-10;
+
+		for (auto i = curve_.begin(); i != curve_.end(); ++i)
 		{
-			if (i->time == time)
+			if (std::abs(i->time - time) < tolerance)
 			{
 				curve_.erase(i);
 				return;
-
 			}
-
 		}
+	}
+	CurvePoint Curve::findPoint(const Date& date) const
+	{
+		for (const auto& point : curve_) {
+			if (point.maturity == date) {
+				return point;
+			}
+		}
+
+		throw std::out_of_range(
+			"Curve::findPoint: maturity date not found."
+		);
 	}
 	 
 	 CurvePoint Curve::findPoint(double time) const

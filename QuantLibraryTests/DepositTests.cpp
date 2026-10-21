@@ -27,11 +27,11 @@ namespace QuantLibraryTests
 
             DayCounter dayCounter;
 
-            // À adapter si TARGETCalendar est défini dans ton projet.
+         
             std::shared_ptr<const Calendar> calendar;
 
             // Le calendrier doit être non nul avec les contrôles proposés.
-            // Remplacer TARGETCalendar par le nom exact de ta classe concrète.
+           
             calendar = std::make_shared<TARGETCalendar>();
 
             Deposit deposit(

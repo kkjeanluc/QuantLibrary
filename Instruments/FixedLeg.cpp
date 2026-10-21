@@ -20,18 +20,34 @@ namespace Quant
 			 startDate,
 			 endDate,
 			 paymentDate,
+			 fixedRate_,
 			 couponAmount
 		 };
 		 
 	}
-	 std::vector<CashFlow> FixedLeg::coupons(double nominal) const
+
+	std::vector<CashFlow> FixedLeg::coupons(double nominal) const
 	{
-		std::vector<CashFlow> cashFlows;
 		const auto& dates = schedule_.dates();
-		for (size_t i = 0; i+1 < dates.size(); i++)
+
+		if (dates.size() < 2)
 		{
-			cashFlows.push_back(coupon(nominal, dates[i], dates[i + 1], dates[i + 1]));
+			return {};
 		}
+
+		const std::size_t numberOfPeriods = dates.size() - 1;
+
+		std::vector<CashFlow> cashFlows;
+		cashFlows.reserve(numberOfPeriods);
+
+		for (std::size_t i = 0; i < numberOfPeriods; ++i)
+		{
+			cashFlows.push_back(
+				coupon(nominal, dates[i], dates[i + 1], dates[i + 1])
+			);
+		}
+
 		return cashFlows;
 	}
+
 }

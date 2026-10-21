@@ -8,11 +8,7 @@ namespace Quant
         Date accrualStartDate;
         Date accrualEndDate;
         Date paymentDate;
-        double amount;
-
-        CashFlow(Date accrualStartDate,
-            Date accrualEndDate,
-            Date paymentDate,
-            double amount);
+        double couponRate;
+        double couponAmount;
     };
 }
