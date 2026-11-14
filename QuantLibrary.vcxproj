@@ -192,7 +192,11 @@
     <ClInclude Include="InterestRateIndexes\IBORIndex.h" />
     <ClInclude Include="InterestRateIndexes\InterestRateIndex.h" />
     <ClInclude Include="InterestRateIndexes\OvernightIndex.h" />
+    <ClInclude Include="Market\FRAQuote.h" />
     <ClInclude Include="Market\MarketData.h" />
+    <ClInclude Include="Market\MarketQuote.h" />
+    <ClInclude Include="Market\OISQuote.h" />
+    <ClInclude Include="Market\SwapQuote.h" />
     <ClInclude Include="Market\YieldCurve.h" />
     <ClInclude Include="Methods\AnalyticMethod.h" />
     <ClInclude Include="Methods\BlackScholesAnalytic.h" />
