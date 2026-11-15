@@ -8,29 +8,31 @@ namespace Quant
 	class OISQuote: public MarketQuote
 	{
 	public:
-		OISQuote(const Date& date, const Date& maturity, const Date& startDate,double nominal, double bid, double ask,
-			const Period& tenor, const std::string& indexName, DayCounter::DayCountConvention dayCounter, const Period& paymentFrequency):
-		MarketQuote(date, maturity,
+		OISQuote(const Date& date, const Date& startDate, const Date& maturity, double bid, double ask,
+			const Period& tenor, const std::string& indexName, const DayCounter& dayCounter, DayCounter::DayCountConvention convention, const Period& paymentFrequency):
+		MarketQuote(date,
 			startDate,
+			maturity,
 			QuoteType::OIS,
-			nominal,
 			bid,
-			ask),
+			ask,
+			dayCounter,
+			convention),
 			tenor_(tenor),
 			indexName_(indexName),
-			dayCounter_(dayCounter),
+			convention_(convention),
 			paymentFrequency_(paymentFrequency)
 
 		{
 		};
 		const Period& tenor() const { return tenor_; }
 		const std::string& indexName() const { return indexName_; }
-		const DayCounter::DayCountConvention& dayCounter() const  { return dayCounter_; }
+		const DayCounter::DayCountConvention& convention() const  { return convention_; }
 		const Period& paymentFrequency() const { return paymentFrequency_; }
 	private:
 		Period tenor_;
 		std::string indexName_;
-		DayCounter::DayCountConvention dayCounter_;
+		DayCounter::DayCountConvention convention_;
 		Period paymentFrequency_;
 	};
 }

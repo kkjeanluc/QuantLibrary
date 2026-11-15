@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "CppUnitTest.h"
 #include "Instruments/Deposit.h"
-#include "Instruments/DepositRateHelper.h"
+#include "Market/Helpers/DepositRateHelper.h"
 #include "Core/Date.h"
 #include "Core/Calendar.h"
 #include "Core/DayCounter.h"
@@ -21,78 +21,73 @@ namespace QuantLibraryTests
         TEST_METHOD(ConstructorAndAccessors)
         {
             using namespace Quant;
-
+            Date referenceDate(15, 10, 2026);
             Date startDate(15, 10, 2026);
             Date maturityDate(15, 1, 2027);
 
             DayCounter dayCounter;
 
          
-            std::shared_ptr<const Calendar> calendar;
+            //std::shared_ptr<const Calendar> calendar;
 
             // Le calendrier doit être non nul avec les contrôles proposés.
            
-            calendar = std::make_shared<TARGETCalendar>();
+            //calendar = std::make_shared<TARGETCalendar>();
 
-            Deposit deposit(
+            DepositQuote deposit (
+                referenceDate,
                 startDate,
                 maturityDate,
-                1000000.0,
-                "Deposit EUR 3M",
-                0.032,
+                0.02,
+                0.03,
+                "EURIBOR3M",
                 dayCounter,
-                calendar,
-                2,
-                BusinessDayConvention::ModifiedFollowing, DayCounter::DayCountConvention::Actual360
+                DayCounter::DayCountConvention::Actual360
             );
 
 
             Assert::AreEqual(
-                1000000.0,
-                deposit.nominal(),
+                0.03,
+                deposit.ask(),
                 1e-10
             );
             auto u = 1.0;
 
 
             Assert::AreEqual(
-                0.032,
-                deposit.marketRate(),
+                0.02,
+                deposit.bid(),
                 1e-12
             );
-
+            
             Assert::AreEqual(
-                std::string("Deposit EUR 3M"),
-                deposit.name()
+                std::string("EURIBOR3M"),
+                deposit.indexName()
             );
-
-            Assert::AreEqual(
-                std::string("Deposit"),
-                deposit.type()
-            );
-
-            Assert::AreEqual(
-                2,
-                deposit.fixingDays()
+            
+            Assert::IsTrue(
+                QuoteType::Deposit==deposit.quoteType()
             );
 
             Assert::IsTrue(
-                deposit.startDate() == startDate
+                deposit.quoteDate()== referenceDate
             );
 
             Assert::IsTrue(
-                deposit.maturityDate() == maturityDate
+                deposit.quoteStartDate() == startDate
             );
 
             Assert::IsTrue(
-                deposit.calendar() != nullptr
+                deposit.quoteMaturity() == maturityDate
             );
+
+           
         }
     
         TEST_METHOD(InstrumentPolymorphism)
         {
             using namespace Quant;
-
+            Date referenceDate(15, 10, 2026);
             Date startDate(15, 10, 2026);
             Date maturityDate(15, 1, 2027);
             DayCounter dayCounter;
@@ -100,57 +95,28 @@ namespace QuantLibraryTests
             std::shared_ptr<const Calendar> calendar =
                 std::make_shared<TARGETCalendar>();
 
-            std::unique_ptr<Instrument> instrument(
-                new Deposit(
+            std::unique_ptr<MarketQuote> Quote(
+                new   DepositQuote (
+                    referenceDate,
                     startDate,
                     maturityDate,
-                    1000000.0,
-                    "Deposit EUR 3M",
-                    0.032,
+                    0.02,
+                    0.03,
+                    "EURIBOR3M",
                     dayCounter,
-                    calendar,
-                    2,
-                    BusinessDayConvention::ModifiedFollowing, DayCounter::DayCountConvention::Actual360
+                    DayCounter::DayCountConvention::Actual360
                 )
 
             );
-            Assert::AreEqual(
-                std::string("Deposit"),
-                instrument->type()
+            Assert::IsTrue(
+                QuoteType::Deposit==Quote->quoteType()
             );
 
-        }
-        TEST_METHOD(ConstructorRejectsNullCalendar)
-        {
-            using namespace Quant;
-
-            Date startDate(15, 10, 2026);
-            Date maturityDate(15, 1, 2027);
-            DayCounter dayCounter;
-
-            std::shared_ptr<const Calendar> calendar;
-
-            Assert::ExpectException<std::invalid_argument>(
-                [&]()
-                {
-                    Deposit deposit(
-                        startDate,
-                        maturityDate,
-                        1000000.0,
-                        "Deposit EUR 3M",
-                        0.032,
-                        dayCounter,
-                        calendar,
-                        2,
-                        BusinessDayConvention::ModifiedFollowing, DayCounter::DayCountConvention::Actual360
-                    );
-                }
-            );
         }
         TEST_METHOD(YearFractionActual360)
         {
             using namespace Quant;
-
+            Date referenceDate(1, 1, 2026);
             Date startDate(1, 1, 2026);
             Date maturityDate(31, 1, 2026);
 
@@ -158,16 +124,14 @@ namespace QuantLibraryTests
             std::shared_ptr<const Calendar> calendar =
                 std::make_shared<TARGETCalendar>();
 
-            Deposit deposit(
+            DepositQuote deposit(
+                referenceDate,
                 startDate,
                 maturityDate,
-                1000000.0,
-                "Deposit EUR 1M",
                 0.02,
+                0.03,
+                "EURIBOR3M",
                 dayCounter,
-                calendar,
-                2,
-                BusinessDayConvention::ModifiedFollowing,
                 DayCounter::DayCountConvention::Actual360);
 
             const double expected =
@@ -178,30 +142,25 @@ namespace QuantLibraryTests
         TEST_METHOD(DiscountFactor)
         {
             using namespace Quant;
-
-            Date startDate(1, 1, 2026);
-            Date maturityDate(31, 1, 2026);
+            Date referenceDate(1, 1, 2026);
+            Date startDate(1, 1, 2027);
+            Date maturityDate(31, 1, 2027);
 
             DayCounter dayCounter;
 
-            std::shared_ptr<const Calendar> calendar =
-                std::make_shared<TARGETCalendar>();
-
-            Deposit deposit(
+            DepositQuote deposit(
+                referenceDate,
                 startDate,
                 maturityDate,
-                1000000.0,
-                "Deposit EUR 1M",
                 0.02,
+                0.03,
+                "EURIBOR3M",
                 dayCounter,
-                calendar,
-                2,
-                BusinessDayConvention::ModifiedFollowing,
                 DayCounter::DayCountConvention::Actual360);
 
             std::vector<CurvePoint> points =
             {
-                { Date(17, 10, 2027),1.0,0.98},
+                { Date(1, 1, 2027),1.0,0.98},
                 { Date(17, 10, 2028),2.0,0.95},
                 { Date(17, 10, 2029), 3.0,0.92},
                 { Date(17, 10, 2031),5.0,0.90},
@@ -211,7 +170,7 @@ namespace QuantLibraryTests
                 { Date(17, 10, 2056), 30.0,0.60},
             };
 
-            Date refDate(17, 10, 2026);
+            Date refDate(1, 1, 2027);
             
             Curve curve(points, refDate);
 
@@ -221,7 +180,7 @@ namespace QuantLibraryTests
             const double alpha =
                 static_cast<double>(maturityDate - startDate) / 360.0;
 
-            const double expected = 1.0 / (1.0 + 0.02 * alpha);
+            const double expected = 1.0 / (1.0 + alpha*(0.02+0.03)/2.0 );
 
             Assert::AreEqual(expected, helper.discountFactor(), 1e-12);
         }

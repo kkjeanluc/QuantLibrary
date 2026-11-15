@@ -90,13 +90,13 @@
     <ClCompile Include="Core\Schedule.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="Instruments\DepositRateHelper.cpp">
+    <ClCompile Include="Market\Helpers\DepositRateHelper.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="Instruments\FRA.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="Instruments\FRAHelper.cpp">
+    <ClCompile Include="Market\Helpers\FRAHelper.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="Instruments\FixedLeg.cpp">
@@ -224,13 +224,13 @@
     <ClInclude Include="Core\Schedule.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Instruments\DepositRateHelper.h">
+    <ClInclude Include="Market\Helpers\DepositRateHelper.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
     <ClInclude Include="Instruments\FRA.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Instruments\FRAHelper.h">
+    <ClInclude Include="Market\Helpers\FRAHelper.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
     <ClInclude Include="Instruments\FixedLeg.h">
@@ -248,16 +248,19 @@
     <ClInclude Include="Instruments\OISSwap.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Market\OISQuote.h">
+    <ClInclude Include="Market\Quotes\OISQuote.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Market\MarketQuote.h">
+    <ClInclude Include="Market\Quotes\MarketQuote.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Market\FRAQuote.h">
+    <ClInclude Include="Market\Quotes\FRAQuote.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Market\SwapQuote.h">
+    <ClInclude Include="Market\Quotes\SwapQuote.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="Market\Quotes\DepositQuote.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,6 +1,5 @@
 #pragma once
-
-#include "FRA.h"
+#include "Market/Quotes/FRAQuote.h"
 #include "Curves/Curve.h"
 
 namespace Quant
@@ -8,13 +7,13 @@ namespace Quant
     class FRAHelper
     {
     public:
-        explicit FRAHelper(const FRA& deposit, const Curve& curve);
+        FRAHelper(const FRAQuote& fRA, const Curve& curve);
 
-        double discountFactor(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;
+        //double discountFactor(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;
         CurvePoint curvePoint(const DayCounter& curveDayCounter, DayCounter::DayCountConvention convention) const;
 
     private:
-        FRA fRA_;
+        FRAQuote fRA_;
         const Curve& curve_;
     };
 }

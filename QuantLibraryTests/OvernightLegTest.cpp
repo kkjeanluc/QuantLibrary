@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "CppUnitTest.h"
 #include "Instruments/Deposit.h"
-#include "Instruments/DepositRateHelper.h"
+#include "Market/Helpers/DepositRateHelper.h"
 #include "InterestRateIndexes/InterestRateIndex.h"
 #include "InterestRateIndexes/OvernightIndex.h"
 #include "Curves/Interpolation.h"

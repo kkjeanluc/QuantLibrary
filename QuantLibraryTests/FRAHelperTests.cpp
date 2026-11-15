@@ -2,7 +2,7 @@
 #include "pch.h"
 #include "CppUnitTest.h"
 #include "Instruments/FRA.h"
-#include "Instruments/FRAHelper.h"
+#include "Market/Helpers/FRAHelper.h"
 #include "Curves/Curve.h"
 #include "Core/Date.h"
 #include "Core/DayCounter.h"
@@ -107,7 +107,7 @@ namespace QuantLibraryTests
 
             const double df1 = 0.99;
             const double df2 = 0.96;
-            const double marketRate = 0.04;
+            const double marketRate = (0.02+0.03)/2.0;
 
             const DayCounter dayCounter;
 
@@ -136,17 +136,14 @@ namespace QuantLibraryTests
 
             const Curve curve(points, referenceDate);
 
-            const FRA fra(
+            const FRAQuote fra(
                 referenceDate,
                 startDate,
                 maturityDate,
-                1000000.0,
-                "Test FRA interpolation",
-                marketRate,
+                0.02,
+                0.03,
+                "EURIBOR3M",
                 dayCounter,
-                calendar,
-                0,
-                BusinessDayConvention::Unadjusted,
                 DayCounter::DayCountConvention::Actual360);
 
             const FRAHelper helper(fra, curve);
@@ -168,7 +165,7 @@ namespace QuantLibraryTests
 
             // Assert
             Assert::AreEqual(
-                expectedStartDF / (1.0 + marketRate * fra.yearFraction()),
+                expectedStartDF / (1.0 + marketRate * fra.yearFraction()),//.dayCounter().yearFraction(fra.quoteStartDate(), fra.quoteMaturity(), fra.convention())),
                 result.value,
                 1e-10,
                 L"FRA discount factor should use log-linear interpolation.");

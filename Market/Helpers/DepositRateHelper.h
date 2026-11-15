@@ -1,6 +1,5 @@
 #pragma once
-
-#include "Deposit.h"
+#include "Market/Quotes/DepositQuote.h"
 #include "Curves/Curve.h"
 
 namespace Quant
@@ -8,13 +7,13 @@ namespace Quant
     class DepositRateHelper
     {
     public:
-        explicit DepositRateHelper(const Deposit& deposit,const Curve& curve);
+        explicit DepositRateHelper(const DepositQuote& deposit,const Curve& curve);
 
         double discountFactor() const;
         CurvePoint curvePoint(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;
 
     private:
-        Deposit deposit_;
+        DepositQuote deposit_;
         const Curve& curve_;
     };
 }
