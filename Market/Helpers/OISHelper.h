@@ -16,10 +16,10 @@ namespace Quant
             DayCounter::DayCountConvention curveConvention, 
             const Schedule& scheduleFixLeg,
             const Schedule& scheduleFloatLeg,
-            double lowerBound,
-            double upperBound,
-            double tolerance,
-            unsigned int maxIterations);
+            double lowerBound=0.5,
+            double upperBound=1.5,
+            double tolerance=1e-10,
+            unsigned int maxIterations=100);
        
         CurvePoint curvePoint() const;
 

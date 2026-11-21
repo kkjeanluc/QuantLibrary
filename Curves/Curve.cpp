@@ -17,6 +17,13 @@ namespace Quant
 	}
 	void Curve::addPoint(const CurvePoint& point)
 	{
+		if (findMaturity(point.maturity))
+		{
+			throw std::invalid_argument(
+				"Curve::addPoint: maturity already exists."
+			);
+		}
+
 		curve_.push_back(point);
 
 		std::sort(curve_.begin(), curve_.end(),

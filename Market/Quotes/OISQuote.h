@@ -12,10 +12,10 @@ namespace Quant
 	class OISQuote: public MarketQuote
 	{
 	public:
-		OISQuote(const Date& date, const Date& startDate, const Date& maturity, double bid, double ask,
+		OISQuote(const Date& dateQuote, const Date& startDate, const Date& maturity, double bid, double ask,
 			const Period& tenor, std::shared_ptr<const OvernightIndex> index, const DayCounter& dayCounter, 
 			DayCounter::DayCountConvention convention, const Period& paymentFrequency):
-		MarketQuote(date,
+		MarketQuote(dateQuote,
 			startDate,
 			maturity,
 			QuoteType::OIS,
