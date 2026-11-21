@@ -6,6 +6,6 @@ namespace Quant
 	class Euribor3M : public IBORIndex
 	{
 	public:
-		Euribor3M(const DayCounter& dayCounter);
+		Euribor3M(const DayCounter& dayCounter, DayCounter::DayCountConvention convention);
 	};
 }

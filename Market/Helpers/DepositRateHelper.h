@@ -7,7 +7,7 @@ namespace Quant
     class DepositRateHelper
     {
     public:
-        explicit DepositRateHelper(const DepositQuote& deposit,const Curve& curve);
+        DepositRateHelper(const DepositQuote& deposit,const Curve& curve);
 
         double discountFactor() const;
         CurvePoint curvePoint(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;

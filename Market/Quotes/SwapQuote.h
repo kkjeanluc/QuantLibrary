@@ -8,17 +8,18 @@ namespace Quant
 	class SwapQuote : public MarketQuote
 	{
 	public:
-		SwapQuote(Date& date, Date& maturity, Date& startDate, double nominal, double bid, double ask,
-			Period tenor, std::string indexName, DayCounter::DayCountConvention dayCounter, Period paymentFrequency) :
-			MarketQuote(date, maturity,
-				startDate,
+		SwapQuote(Date& date, Date& startDate, Date& maturity , double nominal, double bid, double ask,
+			Period tenor, std::string indexName, const DayCounter& dayCounter,
+			DayCounter::DayCountConvention convention, Period paymentFrequency) :
+			MarketQuote(date,startDate, maturity				,
 				QuoteType::Swap,
-				nominal,
 				bid,
-				ask),
+				ask, 
+				dayCounter,
+				convention
+				),
 			tenor_(tenor),
 			indexName_(indexName),
-			dayCounter_(dayCounter),
 			paymentFrequency_(paymentFrequency)
 
 		{
@@ -30,7 +31,6 @@ namespace Quant
 	private:
 		Period tenor_;
 		std::string indexName_;
-		DayCounter::DayCountConvention dayCounter_;
 		Period paymentFrequency_;
 	};
 }

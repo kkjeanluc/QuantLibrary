@@ -21,52 +21,96 @@
 #include <cmath>
 #include <vector>
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
-
+using namespace Quant;
 namespace QuantLibraryTests
 {
     TEST_CLASS(OvernightLegTest)
     {
     public:
-        
+
         TEST_METHOD(OvernightLegTestgeneratingRatePeriods)
         {
-            using namespace Quant;
 
-             Date startDate(21, 10, 2026);
-             Date maturityDate(28, 10, 2026);
+            Date startDate(21, 10, 2026);
+            Date maturityDate(28, 10, 2026);
 
-             DayCounter dayCounter;
-             Period tenor=Period(3, UnitPeriod::M);
+            DayCounter dayCounter;
+            DayCounter::DayCountConvention convention;
+            Period tenor = Period(3, UnitPeriod::M);
             std::shared_ptr<const Calendar> calendar;
-           calendar = std::make_shared<TARGETCalendar>();
+            calendar = std::make_shared<TARGETCalendar>();
 
-             Schedule schedule(
-                 startDate,
-                 maturityDate,
-                 tenor,
-                 *calendar,
-                 BusinessDayConvention::Following,
-                 DateGenerationRule::Forward,
-                  false);
-             std::shared_ptr<const OvernightIndex> Index = std::make_shared<ESTR>(dayCounter);
+            Schedule schedule(
+                startDate,
+                maturityDate,
+                tenor,
+                *calendar,
+                BusinessDayConvention::Following,
+                DateGenerationRule::Forward,
+                false);
+            std::shared_ptr<const OvernightIndex> Index = std::make_shared<ESTR>(dayCounter, convention);
 
-             OvernightLeg overnightLeg(
-                 schedule,
-                 dayCounter,
-                 DayCounter::DayCountConvention::Actual360,
-                 Index,
-                 0.0);
+            OvernightLeg overnightLeg(
+                schedule,
+                dayCounter,
+                DayCounter::DayCountConvention::Actual360,
+                Index,
+                0.0);
 
-             Assert::AreEqual<std::size_t>(
+            Assert::AreEqual<std::size_t>(
                 5,
                 overnightLeg.generateRatePeriods(startDate, maturityDate).size()
-             );
+            );
 
         }
+        TEST_METHOD(OvernightLegTestgeneratingCoupons)
+
+        {
+
+            Date startDate(21, 10, 2026);
+            Date maturityDate(15, 10, 2027);
+
+            std::vector<CurvePoint> points;
+            points.emplace_back(startDate, 0.0, 1.0);
+            points.emplace_back(Date(11, 12, 2026), 0.25, 0.995);
+            points.emplace_back(Date(21, 4, 2027), 0.5, 0.99);
+            points.emplace_back(Date(21, 7, 2027), 0.75, 0.98);
+            points.emplace_back(maturityDate, 1.0, 0.97);
+            Curve curve(points, startDate);
+
+            DayCounter dayCounter;
+            DayCounter::DayCountConvention convention;
+            Period tenor = Period(6, UnitPeriod::M);
+            std::shared_ptr<const Calendar> calendar;
+            calendar = std::make_shared<TARGETCalendar>();
+
+            Schedule schedule(
+                startDate,
+                maturityDate,
+                tenor,
+                *calendar,
+                BusinessDayConvention::Following,
+                DateGenerationRule::Forward,
+                false);
+            std::shared_ptr<const OvernightIndex> Index = std::make_shared<ESTR>(dayCounter, convention);
+
+            OvernightLeg overnightLeg(
+                schedule,
+                dayCounter,
+                DayCounter::DayCountConvention::Actual360,
+                Index,
+                0.0);
+            auto coupons = overnightLeg.coupons(100.0, curve);
+            Assert::AreEqual<std::size_t>(
+                2,
+                overnightLeg.coupons(100.0, curve).size()
+            );
+           
+        }
+    
         TEST_METHOD(OvernightLegTestProjectRatePeriods)
         {
-            using namespace Quant;
-
+         
             const Date referenceDate(19, 10, 2026);
             const Date date1(20, 10, 2026);
             const Date date2(21, 10, 2026);
@@ -104,7 +148,7 @@ namespace QuantLibraryTests
             );
 
             const std::shared_ptr<const OvernightIndex> index =
-                std::make_shared<ESTR>(dayCounter);
+                std::make_shared<ESTR>(dayCounter, convention);
 
             const OvernightLeg overnightLeg(
                 schedule,

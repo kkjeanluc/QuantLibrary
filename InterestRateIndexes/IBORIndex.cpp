@@ -6,12 +6,14 @@ namespace Quant
 		const std::string& name,
 		const std::string& currency,
 		const DayCounter& dayCounter,
+		DayCounter::DayCountConvention convention,
 		std::shared_ptr< const Calendar> calendar,
 		int fixingDays,
 		const Period& tenor): InterestRateIndex (
 			name,
 			currency,
 			dayCounter,
+			convention,
 			calendar),
 			fixingDays_(fixingDays),
 			tenor_(tenor) { }

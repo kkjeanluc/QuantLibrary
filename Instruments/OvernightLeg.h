@@ -25,7 +25,7 @@ namespace Quant
         OvernightLeg(
             const Schedule& schedule,
             const DayCounter& dayCounter,
-            DayCounter::DayCountConvention dayCountConvention,
+            DayCounter::DayCountConvention convention,
             std::shared_ptr<const OvernightIndex> index,
             double spread = 0.0);
 
@@ -45,16 +45,16 @@ namespace Quant
             const Date& startDate,
             const Date& endDate,
             const Date& paymentDate,
-            const std::vector<OvernightRatePeriod>& ratePeriods) const;
+          const std::vector<OvernightRatePeriod>& ratePeriods) const;
 
         std::vector<CashFlow> coupons(
-            double nominal,
-            const std::vector<std::vector<OvernightRatePeriod>>& couponRatePeriods) const;
+            double nominal, const Curve& forwardCurve) const;
+           // const std::vector<std::vector<OvernightRatePeriod>>& couponRatePeriods) const;
 
     private:
         Schedule schedule_;
         DayCounter dayCounter_;
-        DayCounter::DayCountConvention dayCountConvention_;
+        DayCounter::DayCountConvention convention_;
         std::shared_ptr<const OvernightIndex> index_;
         double spread_;
     };

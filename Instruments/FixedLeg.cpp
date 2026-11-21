@@ -28,7 +28,7 @@ namespace Quant
 
 	std::vector<CashFlow> FixedLeg::coupons(double nominal) const
 	{
-		const auto& dates = schedule_.dates();
+		const auto& dates = schedule_.adjustedDates();
 
 		if (dates.size() < 2)
 		{

@@ -5,6 +5,6 @@ namespace Quant
 	class ESTR : public OvernightIndex
 	{
 	public:
-		explicit ESTR(const DayCounter& daCount);
+		 ESTR(const DayCounter& dayCounter,DayCounter::DayCountConvention convention);
 	};
 }

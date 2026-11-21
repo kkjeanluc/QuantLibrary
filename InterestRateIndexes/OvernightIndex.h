@@ -11,6 +11,7 @@ public:
 		const std::string& name,
 		const std::string& currency,
 		const DayCounter& dayCounter,
+		DayCounter::DayCountConvention convention,
 		std::shared_ptr< const Calendar> calendar,
 		int fixingDays);
 

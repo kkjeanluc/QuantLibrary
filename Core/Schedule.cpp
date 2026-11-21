@@ -43,7 +43,7 @@ namespace Quant
                 currentDate = nextDate;
             }
 
-            if (!endOfMonth || !(unadjustedDates_.back() == endDate))
+            if (!(unadjustedDates_.back() == endDate))
             {
                 unadjustedDates_.push_back(endDate);
             }
@@ -81,13 +81,13 @@ namespace Quant
      
         for (const Date& date : unadjustedDates_)
         {
-            dates_.push_back(calendar.adjust(date, convention));
+            adjustedDates_.push_back(calendar.adjust(date, convention));
         }
     }
 
-    const std::vector<Date>& Schedule::dates() const
+    const std::vector<Date>& Schedule::adjustedDates() const
     {
-        return dates_;
+        return adjustedDates_;
     }
     const std::vector<Date>& Schedule::unadjustedDates() const
     {
@@ -95,6 +95,6 @@ namespace Quant
     }
     std::size_t Schedule::size() const
     {
-        return dates_.size();
+        return adjustedDates_.size();
     }
 }

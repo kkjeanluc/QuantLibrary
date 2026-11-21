@@ -21,12 +21,12 @@ namespace Quant
             BusinessDayConvention convention,
             DateGenerationRule rule,
             bool endOfMonth = false);
-        const std::vector<Date>& dates() const;
+        const std::vector<Date>& adjustedDates() const;
         const std::vector<Date>& unadjustedDates() const;
         
         std::size_t size() const;
     private:
-        std::vector<Date> dates_;
+        std::vector<Date> adjustedDates_;
         std::vector<Date> unadjustedDates_;
     };
 }

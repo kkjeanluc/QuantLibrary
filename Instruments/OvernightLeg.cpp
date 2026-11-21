@@ -9,12 +9,12 @@ namespace Quant
     OvernightLeg::OvernightLeg(
         const Schedule& schedule,
         const DayCounter& dayCounter,
-        DayCounter::DayCountConvention dayCountConvention,
+        DayCounter::DayCountConvention convention,
         std::shared_ptr<const OvernightIndex> index,
         double spread ):
         schedule_( schedule),
         dayCounter_(dayCounter),
-        dayCountConvention_(dayCountConvention),
+        convention_(convention),
        index_(std::move(index)),
         spread_(spread) {}
 
@@ -30,6 +30,7 @@ namespace Quant
         const Date& paymentDate,
         const std::vector<OvernightRatePeriod>& ratePeriods) const
     {
+        //const std::vector<OvernightRatePeriod>& ratePeriods = OvernightLeg::generateRatePeriods(startDate, endDate);
         if (endDate < startDate || endDate == startDate)
         {
             throw std::invalid_argument(
@@ -105,16 +106,22 @@ namespace Quant
 
 
     std::vector<CashFlow> OvernightLeg::coupons(
-        double nominal,
-        const std::vector<std::vector<OvernightRatePeriod>>& couponRatePeriods) const
+        double nominal, const Curve& forwardCurve) const
+       // const std::vector<std::vector<OvernightRatePeriod>>& couponRatePeriods) const
     {
-        const auto& dates = schedule_.dates();
+         std::vector<std::vector<OvernightRatePeriod>> couponRatePeriods;
 
+        const auto& dates = schedule_.adjustedDates(); 
         if (dates.size() < 2)
         {
             return {};
         }
 
+        for (size_t i = 0; i +1< dates.size(); i++)
+        {
+            couponRatePeriods.push_back(projectRatePeriods(dates[i], dates[i + 1], forwardCurve));
+        }     
+      
         const std::size_t numberOfPeriods = dates.size() - 1;
 
         if (couponRatePeriods.size() != numberOfPeriods)
@@ -136,9 +143,9 @@ namespace Quant
                     dates[i],
                     dates[i + 1],
                     dates[i + 1],
-                    couponRatePeriods[i]
-                )
-            );
+                    couponRatePeriods[i]));
+                
+            
         }
 
         return cashFlows;
@@ -198,7 +205,7 @@ namespace Quant
             const double alpha = dayCounter_.yearFraction(
                 currentDate,
                 periodEnd,
-                dayCountConvention_
+                convention_
             );
 
             periods.push_back(
@@ -222,7 +229,7 @@ namespace Quant
     {
         auto periods = generateRatePeriods(startDate, endDate);
 
-        const auto convention = dayCountConvention_;
+        const auto convention = convention_;
 
         for (auto& period : periods) {
             const double dfStart = Interpolation::logLinear(

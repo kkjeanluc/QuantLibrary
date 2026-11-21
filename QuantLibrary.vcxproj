@@ -150,8 +150,10 @@
     <ClCompile Include="InterestRateIndexes\IBORIndex.cpp" />
     <ClCompile Include="InterestRateIndexes\InterestRateIndex.cpp" />
     <ClCompile Include="InterestRateIndexes\OvernightIndex.cpp" />
+    <ClCompile Include="Market\Helpers\OISHelper.cpp" />
     <ClCompile Include="Market\MarketData.cpp" />
     <ClCompile Include="Market\YieldCurve.cpp" />
+    <ClCompile Include="Math\RootFinder.cpp" />
     <ClCompile Include="Models\BlackScholesModel.cpp" />
     <ClCompile Include="Models\HullWhiteModel.cpp" />
     <ClCompile Include="Payoffs\EuropeanPayoff.cpp" />
@@ -192,6 +194,7 @@
     <ClInclude Include="InterestRateIndexes\IBORIndex.h" />
     <ClInclude Include="InterestRateIndexes\InterestRateIndex.h" />
     <ClInclude Include="InterestRateIndexes\OvernightIndex.h" />
+    <ClInclude Include="Market\Helpers\OISHelper.h" />
     <ClInclude Include="Market\Quotes\DepositQuote.h" />
     <ClInclude Include="Market\Quotes\FRAQuote.h" />
     <ClInclude Include="Market\MarketData.h" />
@@ -199,6 +202,7 @@
     <ClInclude Include="Market\Quotes\OISQuote.h" />
     <ClInclude Include="Market\Quotes\SwapQuote.h" />
     <ClInclude Include="Market\YieldCurve.h" />
+    <ClInclude Include="Math\RootFinder.h" />
     <ClInclude Include="Methods\AnalyticMethod.h" />
     <ClInclude Include="Methods\BlackScholesAnalytic.h" />
     <ClInclude Include="Methods\PricingMethod.h" />

@@ -16,7 +16,7 @@ namespace Quant {
         );
 
         double npv() const;
-
+        double npv(const Curve& curve) const;
     private:
         FixedLeg fixedLeg_;
         OvernightLeg overnightLeg_;
