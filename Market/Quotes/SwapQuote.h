@@ -26,7 +26,7 @@ namespace Quant
 		};
 		const Period& tenor() const { return tenor_; }
 		const std::string& indexName() const { return indexName_; }
-		const DayCounter::DayCountConvention& dayCounter() const { return dayCounter_; }
+		//const DayCounter::DayCountConvention& dayCounter() const { return dayCounter_; }
 		const Period& paymentFrequency() const { return paymentFrequency_; }
 	private:
 		Period tenor_;

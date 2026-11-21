@@ -23,9 +23,8 @@ namespace QuantLibraryTests
 	TEST_CLASS(OISHelperTest)
 	{
 	public:
-		TEST_METHOD(CurpointConstrutionwithaSwapofOneCoupon)
+		TEST_METHOD(CouponsConstrutionwithaSwapofOneCoupon)
 		{
-			 
 
 			const Date referenceDate(19, 10, 2026);			
 			Period tenor{ 1,UnitPeriod::W };
@@ -42,7 +41,7 @@ namespace QuantLibraryTests
 			Schedule scheduleFloating{startDate,endDate,tenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward};
 
 			const double dfStart = 1.0;
-			const double dfEnd = 0.9990;
+			//const double dfEnd = 0.9990;
 
 			std::vector<CurvePoint> points{
 				CurvePoint(referenceDate, 0.0, 1.0000),
@@ -73,7 +72,107 @@ namespace QuantLibraryTests
 				L"OISHelper: calibrated swap NPV should be close to zero."
 			);
 
+		}
 
+		TEST_METHOD(OISHelper_ShortMaturities)
+		{
+			const Date referenceDate(19, 10, 2026);
+			Period tenor1W{ 1,UnitPeriod::W };
+			Period tenor1M{ 1,UnitPeriod::M };
+			Period tenor3M{ 3,UnitPeriod::M };
+			const Date startDate(20, 10, 2026);
+			const Date dateQuote(21, 10, 2026);
+			//const Date endDate(22, 10, 2026);
+
+			const DayCounter dayCounter;
+			DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
+			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
+
+			OISQuote oIS1W{ dateQuote, startDate,startDate+7,0.03,0.04,tenor1W,estr,dayCounter,convention,tenor1W };
+			OISQuote oIS1M{ dateQuote, startDate,startDate+31,0.03,0.04,tenor1M,estr,dayCounter,convention,tenor1M };
+			OISQuote oIS3M{ dateQuote, startDate,startDate+92,0.03,0.04,tenor3M,estr,dayCounter,convention,tenor3M };
+
+			Schedule scheduleFixed1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+			Schedule scheduleFloating1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+
+			Schedule scheduleFixed1M{ startDate,startDate+31,tenor1M,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+			Schedule scheduleFloating1M{ startDate,startDate+31,tenor1M,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+
+			Schedule scheduleFixed3M{ startDate,startDate+92,tenor3M,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+			Schedule scheduleFloating3M{ startDate,startDate+92,tenor3M,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+
+
+			const double dfStart = 1.0;
+			//const double dfEnd = 0.9990;
+
+			std::vector<CurvePoint> points{
+				CurvePoint(referenceDate, 0.0, 1.0000),
+				//CurvePoint(endDate, dayCounter.yearFraction(referenceDate, endDate, convention), 0.9990)
+			};
+			Curve curve{ points,referenceDate };
+			OISHelper oISHelper1W
+			{
+				oIS1W,curve,dayCounter,convention,scheduleFixed1W,scheduleFloating1W
+
+			};
+			OISHelper oISHelper1M
+			{
+				oIS1M,curve,dayCounter,convention,scheduleFixed1M,scheduleFloating1M
+
+			};
+			OISHelper oISHelper3M
+			{
+				oIS3M,curve,dayCounter,convention,scheduleFixed3M,scheduleFloating3M
+
+			};
+
+			CurvePoint point1W = oISHelper1W.curvePoint();
+			CurvePoint point1M = oISHelper1M.curvePoint();
+			CurvePoint point3M = oISHelper3M.curvePoint();
+
+			Curve calibratedCurve1W = curve;
+			calibratedCurve1W.addPoint(point1W);
+			FixedLeg fixedLeg1W{ scheduleFixed1W ,oIS1W.mid(),dayCounter ,convention };
+			OvernightLeg overnightLeg1W{ scheduleFloating1W ,dayCounter ,convention,estr };
+
+			Curve calibratedCurve1M = curve;
+			calibratedCurve1M.addPoint(point1M);
+			FixedLeg fixedLeg1M{ scheduleFixed1M ,oIS1M.mid(),dayCounter ,convention };
+			OvernightLeg overnightLeg1M{ scheduleFloating1M ,dayCounter ,convention,estr };
+
+			Curve calibratedCurve3M = curve;
+			calibratedCurve3M.addPoint(point3M);
+			FixedLeg fixedLeg3M{ scheduleFixed3M ,oIS3M.mid(),dayCounter ,convention };
+			OvernightLeg overnightLeg3M{ scheduleFloating3M ,dayCounter ,convention,estr };
+
+			OISSwap swap1W(fixedLeg1W, overnightLeg1W, 1.0, calibratedCurve1W);
+			const double npv1W = swap1W.npv(calibratedCurve1W);
+
+			OISSwap swap1M(fixedLeg1M, overnightLeg1M, 1.0, calibratedCurve1M);
+			const double npv1M = swap1M.npv(calibratedCurve1M);
+
+
+			OISSwap swap3M(fixedLeg3M, overnightLeg3M, 1.0, calibratedCurve3M);
+			const double npv3M = swap3M.npv(calibratedCurve3M);
+
+			Assert::IsTrue(startDate + 7 == Date(27, 10, 2026));
+			Assert::IsTrue(startDate + 31 == Date(20, 11, 2026));
+			Assert::IsTrue(startDate + 92 == Date(20, 1, 2027));
+
+			Assert::IsTrue(
+				std::abs(npv1W) < 1e-10,
+				L"OISHelper1W: calibrated swap NPV should be close to zero."
+			);
+
+			Assert::IsTrue(
+				std::abs(npv1M) < 1e-10,
+				L"OISHelper1M: calibrated swap NPV should be close to zero."
+			);
+			Assert::IsTrue(
+				std::abs(npv3M) < 1e-10,
+				L"OISHelper3M: calibrated swap NPV should be close to zero."
+			);
 		}
 	};
 }
