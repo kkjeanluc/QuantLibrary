@@ -23,6 +23,7 @@ namespace Quant
             bool endOfMonth = false);
         const std::vector<Date>& adjustedDates() const;
         const std::vector<Date>& unadjustedDates() const;
+        const std::size_t numberOfCoupons() const;
         
         std::size_t size() const;
     private:

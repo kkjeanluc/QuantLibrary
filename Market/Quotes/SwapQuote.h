@@ -9,28 +9,34 @@ namespace Quant
 	{
 	public:
 		SwapQuote(Date& date, Date& startDate, Date& maturity , double nominal, double bid, double ask,
-			Period tenor, std::string indexName, const DayCounter& dayCounter,
-			DayCounter::DayCountConvention convention, Period paymentFrequency) :
-			MarketQuote(date,startDate, maturity				,
+			const Period& fixedAccrualFrequency, const Period& floatingAccrualFrequency, std::string indexName, const DayCounter& dayCounter,
+			DayCounter::DayCountConvention convention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
+			MarketQuote(date,startDate, maturity,
 				QuoteType::Swap,
 				bid,
 				ask, 
 				dayCounter,
 				convention
 				),
-			tenor_(tenor),
 			indexName_(indexName),
-			paymentFrequency_(paymentFrequency)
-
+			fixedAccrualFrequency_(fixedAccrualFrequency),
+			floatingAccrualFrequency_(floatingAccrualFrequency),
+			fixedPaymentFrequency_(fixedPaymentFrequency),
+			floatingPaymentFrequency_(floatingPaymentFrequency)
 		{
+
 		};
-		const Period& tenor() const { return tenor_; }
+
 		const std::string& indexName() const { return indexName_; }
-		//const DayCounter::DayCountConvention& dayCounter() const { return dayCounter_; }
-		const Period& paymentFrequency() const { return paymentFrequency_; }
+		const Period& fixedAccrualFrequency() const { return fixedAccrualFrequency_; }
+		const Period& floatingAccrualFrequency() const { return floatingAccrualFrequency_; }
+		const Period& fixedPaymentFrequency() const { return fixedPaymentFrequency_; }
+		const Period& floatingPaymentFrequency() const { return floatingPaymentFrequency_; }
 	private:
-		Period tenor_;
+		Period fixedAccrualFrequency_;
+		Period floatingAccrualFrequency_;
 		std::string indexName_;
-		Period paymentFrequency_;
+		Period fixedPaymentFrequency_;
+		Period floatingPaymentFrequency_;
 	};
 }

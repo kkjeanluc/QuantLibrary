@@ -97,4 +97,8 @@ namespace Quant
     {
         return adjustedDates_.size();
     }
+    const std::size_t Schedule::numberOfCoupons() const
+    {
+        return adjustedDates_.size() - 1;
+    }
 }

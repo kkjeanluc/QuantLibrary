@@ -13,8 +13,8 @@ namespace Quant
 	{
 	public:
 		OISQuote(const Date& dateQuote, const Date& startDate, const Date& maturity, double bid, double ask,
-			const Period& tenor, std::shared_ptr<const OvernightIndex> index, const DayCounter& dayCounter, 
-			DayCounter::DayCountConvention convention, const Period& paymentFrequency):
+			const Period& fixedAccrualFrequency, std::shared_ptr<const OvernightIndex> index, const DayCounter& dayCounter,
+			DayCounter::DayCountConvention convention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency ):
 		MarketQuote(dateQuote,
 			startDate,
 			maturity,
@@ -23,28 +23,31 @@ namespace Quant
 			ask,
 			dayCounter,
 			convention),
-			tenor_(tenor),
+			fixedAccrualFrequency_(fixedAccrualFrequency),
 			index_(std::move(index)),
 			convention_(convention),
-			paymentFrequency_(paymentFrequency)
+			fixedPaymentFrequency_(fixedPaymentFrequency),
+			floatingPaymentFrequency_(floatingPaymentFrequency)
 
 		{
 			if (!index_)
 			{
 				throw std::invalid_argument("OISQuote: overnight index cannot be null.");
 			}
-		};
-		const Period& tenor() const { return tenor_; }
+		}
+		const Period& fixedAccrualFrequency() const { return fixedAccrualFrequency_; }
 		const DayCounter::DayCountConvention& convention() const  { return convention_; }
-		const Period& paymentFrequency() const { return paymentFrequency_; }
+		const Period& fixedPaymentFrequency() const { return fixedPaymentFrequency_; }
+		const Period& floatingPaymentFrequency() const { return floatingPaymentFrequency_; }
 		const std::shared_ptr<const OvernightIndex>& index() const
 		{
 			return index_;
 		}
 	private:
-		Period tenor_;
+		Period fixedAccrualFrequency_;
 		std::shared_ptr<const OvernightIndex> index_;
 		DayCounter::DayCountConvention convention_;
-		Period paymentFrequency_;
+		Period fixedPaymentFrequency_;
+		Period floatingPaymentFrequency_;
 	};
 }

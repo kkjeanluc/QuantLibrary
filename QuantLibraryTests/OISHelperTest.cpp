@@ -14,6 +14,7 @@
 #include <vector>
 #include <iostream>
 #include <exception>
+#include <string>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Quant;
@@ -23,7 +24,28 @@ namespace QuantLibraryTests
 	TEST_CLASS(OISHelperTest)
 	{
 	public:
-		TEST_METHOD(CouponsConstrutionwithaSwapofOneCoupon)
+
+		std::wstring toWString(UnitPeriod period)
+		{
+			switch (period)
+			{
+			case UnitPeriod::D: return L"D";
+			case UnitPeriod::W: return L"W";
+			case UnitPeriod::M: return L"M";
+			case UnitPeriod::Y: return L"Y";
+			default: throw std::invalid_argument("Unknown period");
+			}
+		};
+
+		double converYearsinMoths(UnitPeriod freq)
+		{
+			switch (freq)
+			{
+			case UnitPeriod::Y: return 12;
+			case UnitPeriod::M: return 1;
+			}
+		};
+		TEST_METHOD(OISHelper_SingleCoupon)
 		{
 
 			const Date referenceDate(19, 10, 2026);			
@@ -36,7 +58,7 @@ namespace QuantLibraryTests
 			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
 			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 
-			OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,tenor};
+			OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,tenor,tenor };
 			Schedule scheduleFixed{startDate,endDate,tenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward};
 			Schedule scheduleFloating{startDate,endDate,tenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward};
 
@@ -89,9 +111,9 @@ namespace QuantLibraryTests
 			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
 			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 
-			OISQuote oIS1W{ dateQuote, startDate,startDate+7,0.03,0.04,tenor1W,estr,dayCounter,convention,tenor1W };
-			OISQuote oIS1M{ dateQuote, startDate,startDate+31,0.03,0.04,tenor1M,estr,dayCounter,convention,tenor1M };
-			OISQuote oIS3M{ dateQuote, startDate,startDate+92,0.03,0.04,tenor3M,estr,dayCounter,convention,tenor3M };
+			OISQuote oIS1W{ dateQuote, startDate,startDate+7,0.03,0.04,tenor1W,estr,dayCounter,convention,tenor1W,tenor1W };
+			OISQuote oIS1M{ dateQuote, startDate,startDate+31,0.03,0.04,tenor1M,estr,dayCounter,convention,tenor1M,tenor1M };
+			OISQuote oIS3M{ dateQuote, startDate,startDate+92,0.03,0.04,tenor3M,estr,dayCounter,convention,tenor3M,tenor3M };
 
 			Schedule scheduleFixed1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
 			Schedule scheduleFloating1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
@@ -174,5 +196,100 @@ namespace QuantLibraryTests
 				L"OISHelper3M: calibrated swap NPV should be close to zero."
 			);
 		}
+
+		TEST_METHOD(OISHelper_LongerMaturities)
+		{
+			const Date referenceDate(19, 10, 2026);
+			std::vector<Period> maturities{ Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M },Period { 9,UnitPeriod::M },Period {18,UnitPeriod::M },{ 2,UnitPeriod::Y } };
+			std::vector<Period> fixedPayments{ Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M },Period { 1,UnitPeriod::Y } };
+			std::vector<Period> FloatingPayments{ Period { 1,UnitPeriod::M },Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M } };
+			
+
+
+			const Date startDate(20, 10, 2026);
+			const Date dateQuote(21, 10, 2026);
+			
+			const DayCounter dayCounter;
+			DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
+			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
+
+			for (Period& maturity : maturities)
+			{
+				const Date endDate = startDate.addPeriod(maturity);
+				for (Period& fixedTenor : fixedPayments)
+				{
+					for (Period& floatTenor : FloatingPayments)
+					{
+						OISQuote oIS{ dateQuote, startDate,endDate ,0.01,0.03,fixedTenor,estr,dayCounter,convention,fixedTenor,floatTenor };
+						Schedule scheduleFixed{ startDate,endDate,fixedTenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+						Schedule scheduleFloating{ startDate,endDate,floatTenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
+						std::vector<CurvePoint> points{
+							CurvePoint(referenceDate, 0.0, 1.0000),
+							CurvePoint(referenceDate.addPeriod(Period{2,UnitPeriod::M}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{2,UnitPeriod::M}),convention), 0.999000),
+							CurvePoint(referenceDate.addPeriod(Period{4,UnitPeriod::M}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{4,UnitPeriod::M}),convention), 0.94000),
+							CurvePoint(referenceDate.addPeriod(Period{8,UnitPeriod::M}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{8,UnitPeriod::M}),convention), 0.91000),
+							CurvePoint(referenceDate.addPeriod(Period{13,UnitPeriod::M}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{13,UnitPeriod::M}),convention), 880000),
+							CurvePoint(referenceDate.addPeriod(Period{3,UnitPeriod::Y}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{3,UnitPeriod::Y}),convention), 0.84000),
+						};
+						Curve curve{ points,referenceDate };
+						OISHelper oISHelper
+						{
+							oIS,curve,dayCounter,convention,scheduleFixed,scheduleFloating
+
+						};
+
+						CurvePoint point = oISHelper.curvePoint();
+
+						Curve calibratedCurve = curve;
+
+						calibratedCurve.addPoint(point);
+
+						FixedLeg fixedLeg{ scheduleFixed ,oIS.mid(),dayCounter ,convention };
+						OvernightLeg overnightLeg{ scheduleFloating ,dayCounter ,convention,estr };
+
+						OISSwap swap(fixedLeg, overnightLeg, 1.0, calibratedCurve);
+
+						const double npv = swap.npv(calibratedCurve);
+
+
+						std::wstring message =
+							L"OISHelper Maturity " +
+							std::to_wstring(maturity.length()) +
+							L" " + toWString(maturity.periodicity()) +
+							L" Fixed " +
+							std::to_wstring(fixedTenor.length()) +
+							L" " + toWString(fixedTenor.periodicity()) +
+							L" Floating " +
+							std::to_wstring(floatTenor.length()) +
+							L" " + toWString(floatTenor.periodicity()) +
+							L": calibrated swap NPV should be close to zero.";
+
+						Assert::IsTrue(
+							std::abs(npv) < 1e-10,
+							message.c_str());
+					
+						const size_t expectedCouponsFixed=
+							std::ceil((maturity.length()* converYearsinMoths(maturity.periodicity()))/( fixedTenor.length()* converYearsinMoths(fixedTenor.periodicity())));
+						Assert::AreEqual(scheduleFixed.numberOfCoupons(), expectedCouponsFixed, message.c_str());
+
+
+						const size_t expectedCouponsFloating =
+							std::ceil((maturity.length() * converYearsinMoths(maturity.periodicity())) / (floatTenor.length() * converYearsinMoths(floatTenor.periodicity())));
+						Assert::AreEqual(scheduleFloating.numberOfCoupons(), expectedCouponsFloating, message.c_str());
+							
+					
+						
+
+
+					}
+
+				};
+			};
+		};
+			
+
+			
+		
 	};
 }
