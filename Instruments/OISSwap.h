@@ -16,12 +16,16 @@ namespace Quant {
         );
 
         double npv() const;
+        double fixedLegNPV() const;
+        double floatingLegNPV() const;
+        double fixedLegNPV(const Curve& curve ) const;
+        double floatingLegNPV(const Curve& curve) const;
         double npv(const Curve& curve) const;
     private:
         FixedLeg fixedLeg_;
         OvernightLeg overnightLeg_;
         double nominal_;
-        const Curve& discountCurve_;
+        Curve discountCurve_;
     };
 
 }

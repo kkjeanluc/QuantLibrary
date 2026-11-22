@@ -121,6 +121,7 @@ namespace QuantLibraryTests
             Date maturityDate(31, 1, 2026);
 
             DayCounter dayCounter;
+            DayCounter::DayCountConvention convention= DayCounter::DayCountConvention::Actual360;
             std::shared_ptr<const Calendar> calendar =
                 std::make_shared<TARGETCalendar>();
 
@@ -132,7 +133,7 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                DayCounter::DayCountConvention::Actual360);
+                convention);
 
             const double expected =
                 static_cast<double>(maturityDate - startDate) / 360.0;
@@ -147,7 +148,7 @@ namespace QuantLibraryTests
             Date maturityDate(31, 1, 2027);
 
             DayCounter dayCounter;
-
+            DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
             DepositQuote deposit(
                 referenceDate,
                 startDate,
@@ -172,7 +173,7 @@ namespace QuantLibraryTests
 
             Date refDate(1, 1, 2027);
             
-            Curve curve(points, refDate);
+            Curve curve (points, refDate, dayCounter, convention);
 
 
             DepositRateHelper helper(deposit, curve);

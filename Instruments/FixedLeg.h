@@ -15,6 +15,7 @@ namespace Quant
 		double fixedRate() const;
 		CashFlow coupon(double nominal, const Date& startDate, const Date& endDate, const Date& paymentDate) const;
 		std::vector<CashFlow> coupons(double nominal) const;
+
 	private:
 		Schedule schedule_;
 		double fixedRate_;

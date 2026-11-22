@@ -234,14 +234,12 @@ namespace Quant
         for (auto& period : periods) {
             const double dfStart = Interpolation::logLinear(
                 forwardCurve,
-                period.accrualStartDate,
-                convention
+                period.accrualStartDate
             );
 
             const double dfEnd = Interpolation::logLinear(
                 forwardCurve,
-                period.accrualEndDate,
-                convention
+                period.accrualEndDate
             );
 
             if (dfStart <= 0.0 || dfEnd <= 0.0) {

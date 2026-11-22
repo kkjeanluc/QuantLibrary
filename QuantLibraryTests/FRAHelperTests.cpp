@@ -134,7 +134,7 @@ namespace QuantLibraryTests
                 CurvePoint{ point2Date, time2, df2 }
             };
 
-            const Curve curve(points, referenceDate);
+            const Curve curve(points, referenceDate, dayCounter, convention);
 
             const FRAQuote fra(
                 referenceDate,

@@ -4,8 +4,8 @@
 #include <cmath>
 namespace Quant
 {
-	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate):
-		curve_(curve), referenceDate_(referenceDate) {}
+	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention):
+		curve_(curve), referenceDate_(referenceDate), dayCounter_(dayCounter), convention_(convention){}
 	
 	const std::vector<CurvePoint>& Curve::curve() const
 	{
@@ -14,6 +14,16 @@ namespace Quant
 	const Date& Curve::referenceDate() const
 	{
 		return referenceDate_;
+	}
+
+	const DayCounter& Curve::dayCounter() const
+	{
+		return dayCounter_;
+	}
+
+	 DayCounter::DayCountConvention Curve::convention() const
+	{
+		return convention_;
 	}
 	void Curve::addPoint(const CurvePoint& point)
 	{

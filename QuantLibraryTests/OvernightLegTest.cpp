@@ -69,17 +69,17 @@ namespace QuantLibraryTests
 
             Date startDate(21, 10, 2026);
             Date maturityDate(15, 10, 2027);
-
+            DayCounter dayCounter;
+            DayCounter::DayCountConvention convention= DayCounter::DayCountConvention::Actual360;
             std::vector<CurvePoint> points;
             points.emplace_back(startDate, 0.0, 1.0);
             points.emplace_back(Date(11, 12, 2026), 0.25, 0.995);
             points.emplace_back(Date(21, 4, 2027), 0.5, 0.99);
             points.emplace_back(Date(21, 7, 2027), 0.75, 0.98);
             points.emplace_back(maturityDate, 1.0, 0.97);
-            Curve curve(points, startDate);
+            Curve curve(points, startDate, dayCounter, convention);
 
-            DayCounter dayCounter;
-            DayCounter::DayCountConvention convention;
+         
             Period tenor = Period(6, UnitPeriod::M);
             std::shared_ptr<const Calendar> calendar;
             calendar = std::make_shared<TARGETCalendar>();
@@ -130,7 +130,7 @@ namespace QuantLibraryTests
     CurvePoint(endDate, dayCounter.yearFraction(referenceDate, endDate, convention), 0.9990)
             };
 
-            const Curve curve(points, referenceDate);
+            const Curve curve(points, referenceDate, dayCounter, convention);
 
             const std::shared_ptr<const Calendar> calendar =
                 std::make_shared<TARGETCalendar>();
@@ -178,15 +178,15 @@ namespace QuantLibraryTests
                 const double dfStartPeriod =
                     Interpolation::logLinear(
                         curve,
-                        period.accrualStartDate,
-                        convention
+                        period.accrualStartDate
+                        
                     );
 
                 const double dfEndPeriod =
                     Interpolation::logLinear(
                         curve,
-                        period.accrualEndDate,
-                        convention
+                        period.accrualEndDate
+                        
                     );
 
                 const double expectedRate =

@@ -69,7 +69,7 @@ namespace QuantLibraryTests
 				CurvePoint(referenceDate, 0.0, 1.0000),
 				//CurvePoint(endDate, dayCounter.yearFraction(referenceDate, endDate, convention), 0.9990)
 			};
-			Curve curve{ points,referenceDate };
+			Curve curve{ points,referenceDate, dayCounter, convention };
 			OISHelper oISHelper
 			{
 				oIS,curve,dayCounter,convention,scheduleFixed,scheduleFloating
@@ -132,7 +132,7 @@ namespace QuantLibraryTests
 				CurvePoint(referenceDate, 0.0, 1.0000),
 				//CurvePoint(endDate, dayCounter.yearFraction(referenceDate, endDate, convention), 0.9990)
 			};
-			Curve curve{ points,referenceDate };
+			Curve curve{ points,referenceDate , dayCounter, convention};
 			OISHelper oISHelper1W
 			{
 				oIS1W,curve,dayCounter,convention,scheduleFixed1W,scheduleFloating1W
@@ -232,7 +232,7 @@ namespace QuantLibraryTests
 							CurvePoint(referenceDate.addPeriod(Period{13,UnitPeriod::M}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{13,UnitPeriod::M}),convention), 880000),
 							CurvePoint(referenceDate.addPeriod(Period{3,UnitPeriod::Y}), dayCounter.yearFraction(referenceDate,referenceDate.addPeriod(Period{3,UnitPeriod::Y}),convention), 0.84000),
 						};
-						Curve curve{ points,referenceDate };
+						Curve curve{ points,referenceDate , dayCounter, convention};
 						OISHelper oISHelper
 						{
 							oIS,curve,dayCounter,convention,scheduleFixed,scheduleFloating

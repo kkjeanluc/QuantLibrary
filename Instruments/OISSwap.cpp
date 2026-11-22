@@ -21,7 +21,8 @@ namespace Quant {
             );
         }
     }
-    double OISSwap::npv() const
+
+    double OISSwap::fixedLegNPV() const
     {
         const auto fixedCashFlows =
             fixedLeg_.coupons(nominal_);
@@ -30,12 +31,17 @@ namespace Quant {
         for (const auto& cashFlow : fixedCashFlows) {
             const double df = Interpolation::logLinear(
                 discountCurve_,
-                cashFlow.paymentDate,
-                DayCounter::DayCountConvention::Actual360
+                cashFlow.paymentDate
+                
             );
 
             pvFixed += cashFlow.couponAmount * df;
         }
+        return pvFixed;
+    }
+    
+    double OISSwap::floatingLegNPV() const
+    {
         const auto& dates = overnightLeg_.schedule().adjustedDates();
 
         double pvOvernight = 0.0;
@@ -53,23 +59,28 @@ namespace Quant {
                 dates[i + 1],
                 dates[i + 1],
                 periods);
-            
+
 
             const double df = Interpolation::logLinear(
                 discountCurve_,
-                cashFlow.paymentDate,
-                DayCounter::DayCountConvention::Actual360
+                cashFlow.paymentDate
             );
 
             pvOvernight += cashFlow.couponAmount * df;
         }
-
-        return pvFixed - pvOvernight;
+        return pvOvernight;
     }
 
-    double OISSwap::npv(const Curve& curve) const
+    double OISSwap::npv() const
     {
-        // 1. Valorisation de la jambe fixe
+
+        return fixedLegNPV() - floatingLegNPV();
+
+    }
+
+    double OISSwap::fixedLegNPV(const Curve& curve) const
+    {
+        //  Valorisation de la jambe fixe
         const auto fixedCashFlows = fixedLeg_.coupons(nominal_);
 
         double pvFixed = 0.0;
@@ -78,14 +89,18 @@ namespace Quant {
         {
             const double df = Interpolation::logLinear(
                 curve,
-                cashFlow.paymentDate,
-                DayCounter::DayCountConvention::Actual360
+                cashFlow.paymentDate
             );
 
             pvFixed += cashFlow.couponAmount * df;
         }
+        return pvFixed;
+
+    }
 
 
+    double OISSwap::floatingLegNPV(const Curve& curve) const
+    {
         // 2. Valorisation de la jambe overnight
         const auto& dates = overnightLeg_.schedule().adjustedDates();
 
@@ -107,21 +122,28 @@ namespace Quant {
                 dates[i + 1],
                 dates[i + 1],
                 periods
-                
+
             );
 
             // Actualisation du coupon
             const double df = Interpolation::logLinear(
                 curve,
-                cashFlow.paymentDate,
-                DayCounter::DayCountConvention::Actual360
+                cashFlow.paymentDate
             );
 
             pvOvernight += cashFlow.couponAmount * df;
         }
-
-
-        // 3. NPV du swap : réception fixe - paiement overnight
-        return pvFixed - pvOvernight;
+        return pvOvernight;
     }
+
+
+
+    double OISSwap::npv(const Curve& curve) const
+    {
+        //NPV du swap : réception fixe - paiement overnight
+        return fixedLegNPV(curve) - floatingLegNPV(curve);
+
+    }
+
+
 }

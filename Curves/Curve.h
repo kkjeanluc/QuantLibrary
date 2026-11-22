@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Core/Date.h"
+#include "Core/DayCounter.h"
 #include <cstddef>
 namespace Quant 
 {
@@ -19,7 +20,7 @@ namespace Quant
 	class Curve 
 	{
 	public:
-		Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate);
+		Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate,const DayCounter& dayCounter, DayCounter::DayCountConvention convention);
 		 virtual ~Curve() = default;
 		 //virtual double value(double time) const = 0;
 		 const std::vector<CurvePoint>& curve() const;
@@ -33,10 +34,16 @@ namespace Quant
 		  CurvePoint prevPoint(double time) const;
 		  std::size_t size() const;
 		  const Date& referenceDate() const;
+		  DayCounter::DayCountConvention convention() const;
+		  const DayCounter& dayCounter() const;
+		  
 
 	private:
 		 std::vector<CurvePoint> curve_;
 		 Date referenceDate_;
+		 DayCounter dayCounter_;
+		 DayCounter::DayCountConvention convention_;
+
 		
 	
 	};

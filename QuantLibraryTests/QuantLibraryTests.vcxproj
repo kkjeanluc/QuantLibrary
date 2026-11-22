@@ -160,6 +160,7 @@
     <ClCompile Include="FixedLegTest.cpp" />
     <ClCompile Include="FRAHelperTests.cpp" />
     <ClCompile Include="OISHelperTest.cpp" />
+    <ClCompile Include="OISSwapTest.cpp" />
     <ClCompile Include="OvernightLegTest.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>

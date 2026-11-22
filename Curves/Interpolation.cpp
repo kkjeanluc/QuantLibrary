@@ -4,7 +4,7 @@
 namespace Quant
 {
 	 
-    Curve Interpolation::linear(const Curve& curve, const CurveGrid& curveGrid, DayCounter::DayCountConvention convention)
+    Curve Interpolation::linear(const Curve& curve, const CurveGrid& curveGrid)
     {
         if (curve.size() == 0)
         {
@@ -20,8 +20,8 @@ namespace Quant
             const Period& period = curveGrid[i];
             const double time = periodConversion(
                 period,
-                curve.referenceDate(),
-                convention);
+                curve.referenceDate(),curve.dayCounter(),
+                curve.convention());
 
             // Extrapolation interdite sous la premiere maturite
             if (time < points.front().time)
@@ -38,7 +38,7 @@ namespace Quant
                 CurvePoint point(
                     maturity,
                     time,
-                    extrapolateLinear(curve, time));
+                    extrapolateFlat(curve, time));
                 interpolatedPoints.push_back(point);
                 continue;
             }
@@ -67,9 +67,9 @@ namespace Quant
             interpolatedPoints.push_back(point);
         }
 
-        return Curve(interpolatedPoints,curve.referenceDate());
+        return Curve(interpolatedPoints,curve.referenceDate(), curve.dayCounter(), curve.convention());
     }
-    Curve Interpolation::logLinear(const Curve& curve, const CurveGrid& curveGrid, DayCounter::DayCountConvention convention)
+    Curve Interpolation::logLinear(const Curve& curve, const CurveGrid& curveGrid)
     {
         if (curve.size() == 0)
         {
@@ -85,8 +85,8 @@ namespace Quant
             const Period& period = curveGrid[i];
             const double time = periodConversion(
                 period,
-                curve.referenceDate(),
-                convention);
+                curve.referenceDate(),curve.dayCounter(),
+                curve.convention());
 
             // Extrapolation interdite sous la premiere maturite
             if (time < points.front().time)
@@ -153,7 +153,7 @@ namespace Quant
             interpolatedPoints.push_back(point);
         }
 
-        return Curve(interpolatedPoints, curve.referenceDate());
+        return Curve(interpolatedPoints, curve.referenceDate(), curve.dayCounter(),curve.convention());
     }
 
     double Interpolation::logLinear(const Curve& curve, double time)
@@ -208,19 +208,25 @@ namespace Quant
             + weight * (std::log(next.value) - std::log(prev.value))
         );
     }
-    double Interpolation::logLinear(const Curve& curve, const Date& date, DayCounter::DayCountConvention convention)
+    double Interpolation::logLinear(const Curve& curve, const Date& date)
     {
         if (curve.findMaturity(date)) {
             return curve.findPoint(date).value;
         }
 
-        const DayCounter dayCounter;
+    
 
-        const double time = dayCounter.yearFraction(curve.referenceDate(), date, convention);
+        const double time = curve.dayCounter().yearFraction(curve.referenceDate(), date, curve.convention());
 
+        if (!std::isfinite(time))
+        {
+            throw std::invalid_argument(
+                "Interpolation time must be finite."
+            );
+        }
             return logLinear(curve, time);
     }
-    double Interpolation::extrapolateLinear(const Curve& curve,double time)
+    double Interpolation::extrapolateFlat(const Curve& curve,double time)
     {
         const auto& points = curve.curve();
 
@@ -264,12 +270,12 @@ namespace Quant
         return last.value * std::exp(-forward * (time - last.time));
     }
     
-    double Interpolation::periodConversion(const Period& period,const Date& referenceDate, DayCounter::DayCountConvention convention)
+    double Interpolation::periodConversion(const Period& period,const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention)
     {
         const Date maturity = referenceDate.addPeriod(period);
 
 
-        const DayCounter dayCounter;
+
 
         return dayCounter.yearFraction(
             referenceDate,

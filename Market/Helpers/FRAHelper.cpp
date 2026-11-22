@@ -25,7 +25,7 @@ namespace Quant
           }
         catch (const std::out_of_range&)
         {
-            discountFactorStart =Interpolation::logLinear(curve_, fRA_.quoteStartDate(), convention);
+            discountFactorStart =Interpolation::logLinear(curve_, fRA_.quoteStartDate());
   
         }
 
