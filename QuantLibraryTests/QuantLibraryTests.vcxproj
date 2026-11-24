@@ -159,6 +159,7 @@
     <ClCompile Include="DepositTests.cpp" />
     <ClCompile Include="FixedLegTest.cpp" />
     <ClCompile Include="FRAHelperTests.cpp" />
+    <ClCompile Include="InterpolationTests.cpp" />
     <ClCompile Include="OISHelperTest.cpp" />
     <ClCompile Include="OISSwapTest.cpp" />
     <ClCompile Include="OvernightLegTest.cpp" />
