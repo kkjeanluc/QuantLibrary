@@ -144,7 +144,8 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                DayCounter::DayCountConvention::Actual360);
+                DayCounter::DayCountConvention::Actual360, 
+                BusinessDayConvention::ModifiedFollowing);
 
             const FRAHelper helper(fra, curve);
 

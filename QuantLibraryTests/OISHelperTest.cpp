@@ -54,13 +54,14 @@ namespace QuantLibraryTests
 			const Date dateQuote(21, 10, 2026);
 			const Date endDate(22, 10, 2026);
 			const DayCounter dayCounter;
-			DayCounter::DayCountConvention convention =DayCounter::DayCountConvention::Actual360;		
+			DayCounter::DayCountConvention convention =DayCounter::DayCountConvention::Actual360;
+			BusinessDayConvention businessDayConvention = BusinessDayConvention::ModifiedFollowing;
 			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
 			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 
-			OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,tenor,tenor };
-			Schedule scheduleFixed{startDate,endDate,tenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward};
-			Schedule scheduleFloating{startDate,endDate,tenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward};
+			OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,businessDayConvention,tenor,tenor };
+			Schedule scheduleFixed{startDate,endDate,tenor,*calendar,businessDayConvention,DateGenerationRule::Forward};
+			Schedule scheduleFloating{startDate,endDate,tenor,*calendar,businessDayConvention,DateGenerationRule::Forward};
 
 			const double dfStart = 1.0;
 			//const double dfEnd = 0.9990;
@@ -108,12 +109,13 @@ namespace QuantLibraryTests
 
 			const DayCounter dayCounter;
 			DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+			BusinessDayConvention businessDayConvention = BusinessDayConvention::ModifiedFollowing;
 			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
 			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 
-			OISQuote oIS1W{ dateQuote, startDate,startDate+7,0.03,0.04,tenor1W,estr,dayCounter,convention,tenor1W,tenor1W };
-			OISQuote oIS1M{ dateQuote, startDate,startDate+31,0.03,0.04,tenor1M,estr,dayCounter,convention,tenor1M,tenor1M };
-			OISQuote oIS3M{ dateQuote, startDate,startDate+92,0.03,0.04,tenor3M,estr,dayCounter,convention,tenor3M,tenor3M };
+			OISQuote oIS1W{ dateQuote, startDate,startDate+7,0.03,0.04,tenor1W,estr,dayCounter,convention,businessDayConvention,tenor1W,tenor1W };
+			OISQuote oIS1M{ dateQuote, startDate,startDate+31,0.03,0.04,tenor1M,estr,dayCounter,convention,businessDayConvention,tenor1M,tenor1M };
+			OISQuote oIS3M{ dateQuote, startDate,startDate+92,0.03,0.04,tenor3M,estr,dayCounter,convention,businessDayConvention,tenor3M,tenor3M };
 
 			Schedule scheduleFixed1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
 			Schedule scheduleFloating1W{ startDate,startDate+7,tenor1W,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
@@ -211,6 +213,7 @@ namespace QuantLibraryTests
 			
 			const DayCounter dayCounter;
 			DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+			BusinessDayConvention businessDayConvention = BusinessDayConvention::ModifiedFollowing;
 			std::shared_ptr<OvernightIndex> estr = std::make_shared<ESTR>(dayCounter, convention);
 			std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 
@@ -221,7 +224,7 @@ namespace QuantLibraryTests
 				{
 					for (Period& floatTenor : FloatingPayments)
 					{
-						OISQuote oIS{ dateQuote, startDate,endDate ,0.01,0.03,fixedTenor,estr,dayCounter,convention,fixedTenor,floatTenor };
+						OISQuote oIS{dateQuote, startDate,endDate ,0.01,0.03,fixedTenor,estr,dayCounter,convention,businessDayConvention,fixedTenor,floatTenor };
 						Schedule scheduleFixed{ startDate,endDate,fixedTenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
 						Schedule scheduleFloating{ startDate,endDate,floatTenor,*calendar,BusinessDayConvention::Following,DateGenerationRule::Forward };
 						std::vector<CurvePoint> points{

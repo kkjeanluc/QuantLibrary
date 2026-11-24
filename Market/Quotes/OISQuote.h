@@ -3,6 +3,7 @@
 #include "Core/Period.h"
 #include "Core/DayCounter.h"
 #include "InterestRateIndexes/OvernightIndex.h"
+#include "Core/BusinessDayConvention.h"
 #include <string>
 #include <memory>
 #include <stdexcept>
@@ -14,7 +15,7 @@ namespace Quant
 	public:
 		OISQuote(const Date& dateQuote, const Date& startDate, const Date& maturity, double bid, double ask,
 			const Period& fixedAccrualFrequency, std::shared_ptr<const OvernightIndex> index, const DayCounter& dayCounter,
-			DayCounter::DayCountConvention convention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency ):
+			DayCounter::DayCountConvention convention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency ):
 		MarketQuote(dateQuote,
 			startDate,
 			maturity,
@@ -22,7 +23,7 @@ namespace Quant
 			bid,
 			ask,
 			dayCounter,
-			convention),
+			convention, businessDayConvention),
 			fixedAccrualFrequency_(fixedAccrualFrequency),
 			index_(std::move(index)),
 			convention_(convention),
@@ -36,9 +37,10 @@ namespace Quant
 			}
 		}
 		const Period& fixedAccrualFrequency() const { return fixedAccrualFrequency_; }
-		const DayCounter::DayCountConvention& convention() const  { return convention_; }
+		DayCounter::DayCountConvention convention() const  { return convention_; }
 		const Period& fixedPaymentFrequency() const { return fixedPaymentFrequency_; }
 		const Period& floatingPaymentFrequency() const { return floatingPaymentFrequency_; }
+		
 		const std::shared_ptr<const OvernightIndex>& index() const
 		{
 			return index_;

@@ -2,6 +2,7 @@
 #include "MarketQuote.h"
 #include "Core/Period.h"
 #include "Core/DayCounter.h"
+#include "Core/BusinessDayConvention.h"
 #include <string>
 namespace Quant
 {
@@ -10,13 +11,13 @@ namespace Quant
 	public:
 		SwapQuote(Date& date, Date& startDate, Date& maturity , double nominal, double bid, double ask,
 			const Period& fixedAccrualFrequency, const Period& floatingAccrualFrequency, std::string indexName, const DayCounter& dayCounter,
-			DayCounter::DayCountConvention convention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
+			DayCounter::DayCountConvention convention, BusinessDayConvention businessDayConvention,const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
 			MarketQuote(date,startDate, maturity,
 				QuoteType::Swap,
 				bid,
 				ask, 
 				dayCounter,
-				convention
+				convention,businessDayConvention
 				),
 			indexName_(indexName),
 			fixedAccrualFrequency_(fixedAccrualFrequency),

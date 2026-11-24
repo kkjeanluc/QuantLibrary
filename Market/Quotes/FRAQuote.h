@@ -1,6 +1,7 @@
 #pragma once
 #include "MarketQuote.h"
 #include "Core/Period.h"
+#include "Core/BusinessDayConvention.h"
 #include "Core/DayCounter.h"
 #include <string>
 namespace Quant
@@ -9,14 +10,14 @@ namespace Quant
 	{
 	public:
 		FRAQuote(const Date& date, const Date& startDate, const Date& maturity, double bid, double ask,
-			const std::string& indexName, const DayCounter& dayCounter, DayCounter::DayCountConvention convention) :
+			const std::string& indexName, const DayCounter& dayCounter, DayCounter::DayCountConvention convention,BusinessDayConvention businessDayConvention) :
 			MarketQuote(date, startDate, 
 				maturity,				
 				QuoteType::FRA,
 				bid,
 				ask,
 				dayCounter,
-				convention),
+				convention, businessDayConvention),
 			indexName_(indexName)
 	
 		{

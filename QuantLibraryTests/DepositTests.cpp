@@ -26,7 +26,7 @@ namespace QuantLibraryTests
             Date maturityDate(15, 1, 2027);
 
             DayCounter dayCounter;
-
+            
          
             //std::shared_ptr<const Calendar> calendar;
 
@@ -42,7 +42,8 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                DayCounter::DayCountConvention::Actual360
+                DayCounter::DayCountConvention::Actual360,
+                BusinessDayConvention::ModifiedFollowing
             );
 
 
@@ -104,7 +105,8 @@ namespace QuantLibraryTests
                     0.03,
                     "EURIBOR3M",
                     dayCounter,
-                    DayCounter::DayCountConvention::Actual360
+                    DayCounter::DayCountConvention::Actual360,
+                    BusinessDayConvention::ModifiedFollowing
                 )
 
             );
@@ -133,7 +135,7 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                convention);
+                convention, BusinessDayConvention::ModifiedFollowing);
 
             const double expected =
                 static_cast<double>(maturityDate - startDate) / 360.0;
@@ -157,7 +159,7 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                DayCounter::DayCountConvention::Actual360);
+                DayCounter::DayCountConvention::Actual360, BusinessDayConvention::ModifiedFollowing);
 
             std::vector<CurvePoint> points =
             {

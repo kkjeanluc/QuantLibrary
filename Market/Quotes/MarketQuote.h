@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/Date.h"
 #include "Core/DayCounter.h"
+#include "Core/BusinessDayConvention.h"
 namespace Quant
 {	
 	enum class QuoteType {
@@ -14,7 +15,15 @@ namespace Quant
 	class MarketQuote
 	{
 	public:
-		MarketQuote(const Date& date, const Date& startDate, const Date& maturity,QuoteType type,double bid,double ask, const DayCounter& dayCounter,DayCounter::DayCountConvention convention):
+		MarketQuote(const Date& date,
+			const Date& startDate,
+			const Date& maturity,
+			QuoteType type,
+			double bid,
+			double ask, 
+			const DayCounter& dayCounter,
+			DayCounter::DayCountConvention convention, 
+			BusinessDayConvention businessDayConvention= BusinessDayConvention::ModifiedFollowing):
 			quoteDate_(date),
 			quoteStartDate_(startDate),
 			quoteMaturity_(maturity),
@@ -22,7 +31,8 @@ namespace Quant
 			bid_(bid),
 			ask_(ask),
 			dayCounter_(dayCounter),
-			convention_(convention){};
+			convention_(convention),
+			businessDayConvention_(businessDayConvention){};
 		virtual ~MarketQuote() = default;
 		const Date& quoteDate() const { return quoteDate_; }
 		const Date& quoteMaturity() const  { return quoteMaturity_; }
@@ -34,6 +44,7 @@ namespace Quant
 		const DayCounter& dayCounter() const { return dayCounter_; }
 		const DayCounter::DayCountConvention convention() const { return convention_; }
 		double yearFraction() const { return dayCounter().yearFraction(quoteStartDate_, quoteMaturity_, convention_); }
+		BusinessDayConvention businessDayConvention() const { return businessDayConvention_; }
 	private:
 		Date quoteDate_;
 		Date quoteMaturity_;
@@ -43,6 +54,8 @@ namespace Quant
 		double ask_;
 		DayCounter dayCounter_;
 		DayCounter::DayCountConvention convention_;
+		BusinessDayConvention businessDayConvention_;
+		
 	};
 
 }

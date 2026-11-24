@@ -1,6 +1,6 @@
 #pragma once
 #include "Curve.h"
-#include "Instruments/Instrument.h"
+#include "Market/Quotes/MarketQuote.h"
 #include <vector>
 #include <memory>
 namespace Quant
@@ -8,7 +8,15 @@ namespace Quant
 	class Bootstrapper
 	{
 	public:
-		virtual Curve bootstrap(const std::vector<std::shared_ptr<const Instrument>>& instruments) const = 0;
+		Bootstrapper(const std::vector<std::shared_ptr<const MarketQuote>>& marketQuote);
+		virtual Curve curveBuilder()const = 0;		
 		virtual ~Bootstrapper() = default;
+	protected:
+		const std::vector<std::shared_ptr<const MarketQuote>>& marketQuotes() const
+		{
+			return marketQuote_;
+		}
+	private:
+		std::vector<std::shared_ptr<const MarketQuote>> marketQuote_;
 	};
 }

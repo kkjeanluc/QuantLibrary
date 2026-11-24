@@ -99,6 +99,8 @@ namespace Quant
     }
     const std::size_t Schedule::numberOfCoupons() const
     {
-        return adjustedDates_.size() - 1;
+        return adjustedDates_.size() > 1
+            ? adjustedDates_.size() - 1
+            : 0;
     }
 }

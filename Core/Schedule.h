@@ -19,11 +19,12 @@ namespace Quant
             const Period& tenor,
             const Calendar& calendar,
             BusinessDayConvention convention,
-            DateGenerationRule rule,
+            DateGenerationRule rule=DateGenerationRule::Forward,
             bool endOfMonth = false);
         const std::vector<Date>& adjustedDates() const;
         const std::vector<Date>& unadjustedDates() const;
         const std::size_t numberOfCoupons() const;
+        
         
         std::size_t size() const;
     private:
