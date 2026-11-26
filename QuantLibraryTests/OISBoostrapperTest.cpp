@@ -1,0 +1,97 @@
+#include "pch.h"
+#include "CppUnitTest.h"
+#include "Instruments/Deposit.h"
+#include "Market/Helpers/DepositRateHelper.h"
+#include "InterestRateIndexes/InterestRateIndex.h"
+#include "InterestRateIndexes/OvernightIndex.h"
+#include "Curves/OISBootstrapper.h"
+#include "Curves/Interpolation.h"
+#include "Market/Quotes/OISQuote.h"
+#include "Market/Helpers/OISHelper.h"
+#include "InterestRateIndexes/ESTR.h"
+#include "Instruments/OvernightLeg.h"
+#include "Utilities/CsvReader.h"
+#include "Core/Date.h"
+#include "Core/Calendar.h"
+#include "Core/DayCounter.h"
+#include "Core/Schedule.h"
+#include "Core/Period.h"
+#include "Core/BusinessDayConvention.h"
+#include "Core/TARGETCalendar.h"
+#include <memory>
+#include <string>
+#include <stdexcept>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <cmath>
+#include <vector>
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Quant;
+namespace QuantLibraryTests
+{
+    TEST_CLASS(OISBootstrapperTest)
+    {
+    public:
+
+        Period StringTenorToPeriod(const CsvReader::OISMarketData& oIS) const
+        {
+            const std::string& t = oIS.tenor;
+
+            if (t.size() < 2)
+                throw std::invalid_argument("Invalid tenor: " + t);
+
+            int value = std::stoi(t.substr(0, t.size() - 1));
+
+            switch (t.back())
+            {
+            case 'W': return Period{ value, UnitPeriod::W };
+            case 'M': return Period{ value, UnitPeriod::M };
+            case 'Y': return Period{ value, UnitPeriod::Y };
+            default:
+                throw std::invalid_argument("Invalid tenor: " + t);
+            }
+        };
+        TEST_METHOD(OISBootstrapperCurveConstruction)
+        {
+            //Paramètres standard utilisés
+            DayCounter dayCounter;
+            DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+            BusinessDayConvention businessDayConvention = BusinessDayConvention::Following;
+            Date referenceDate(25, 11, 2026);
+            Date QuoteDate(25, 11, 2026);
+            TARGETCalendar calendar;
+            Date startDate = calendar.adjust(QuoteDate + 2, businessDayConvention);  //     startDate= Spot(J+2)          
+            
+            std::shared_ptr<const OvernightIndex> index = std::make_shared<ESTR>(dayCounter, convention);
+
+            std::string path = "C:/Users/kkjea/source/repos/QuantLibrary/Data/Market/EUR_ESTR_OIS_Market_Quotes.csv";
+            std::vector<CsvReader::OISMarketData> oISDatas = CsvReader::readOIS(path);
+            std::vector<std::shared_ptr<const MarketQuote>> OISQuotes;
+            for (auto& ois: oISDatas)
+            {
+
+                Period tenor = StringTenorToPeriod(ois);
+                Period annually{ 1,UnitPeriod::Y };
+                Date maturityDate = startDate.addPeriod(tenor);
+                Schedule schedule(
+                    startDate,
+                    maturityDate,
+                    tenor,
+                    calendar,
+                    businessDayConvention,
+                    DateGenerationRule::Forward,
+                    false);
+                auto oisQuote = std::make_shared<OISQuote>( QuoteDate,startDate,maturityDate,ois.bid,ois.ask,tenor,index,dayCounter,convention,businessDayConvention,annually,annually );
+                OISQuotes.push_back(oisQuote);
+            };
+
+            OISBootstrapper oISBootstrapper{ OISQuotes,referenceDate,dayCounter,convention};
+           Curve curve=oISBootstrapper.curveBuilder();
+        }
+            
+        
+        
+        
+    };
+}

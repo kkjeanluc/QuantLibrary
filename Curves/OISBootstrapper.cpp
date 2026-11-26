@@ -48,7 +48,7 @@ namespace Quant
 				return a->quoteMaturity() < b->quoteMaturity();
 			});
 
-		std::vector<CurvePoint> points{ CurvePoint(referenceDate_, 0.0, 1.0000) };
+		std::vector<CurvePoint> points{ CurvePoint(referenceDate_, 0.0, 1.00000) };
 		Curve curve{ points,referenceDate_ , dayCounter_, convention_ };
 
 		for (auto& quote : oisQuotes)
@@ -58,8 +58,6 @@ namespace Quant
 
 			Schedule scheduleFixLeg{quote->quoteStartDate(),quote->quoteMaturity(),quote->fixedAccrualFrequency(),calendar,quote->businessDayConvention()};
 			Schedule scheduleFloatLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->floatingPaymentFrequency(),calendar,quote->businessDayConvention()};
-
-
 
 			OISHelper helper{ *quote,curve, dayCounter_,convention_,scheduleFixLeg, scheduleFloatLeg };		
 		

@@ -274,9 +274,6 @@ namespace Quant
     {
         const Date maturity = referenceDate.addPeriod(period);
 
-
-
-
         return dayCounter.yearFraction(
             referenceDate,
             maturity,

@@ -8,7 +8,10 @@ namespace Quant
 	class Bootstrapper
 	{
 	public:
-		Bootstrapper(const std::vector<std::shared_ptr<const MarketQuote>>& marketQuote);
+		Bootstrapper(const std::vector<std::shared_ptr<const MarketQuote>>& marketQuote):
+			marketQuote_(marketQuote)
+		{
+		};
 		virtual Curve curveBuilder()const = 0;		
 		virtual ~Bootstrapper() = default;
 	protected:

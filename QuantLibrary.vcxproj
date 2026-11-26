@@ -215,6 +215,7 @@
     <ClInclude Include="Pricing\Pricer.h" />
     <ClInclude Include="Products\Option.h" />
     <ClInclude Include="Products\OptionType.h" />
+    <ClInclude Include="Utilities\CsvReader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
