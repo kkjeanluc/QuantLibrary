@@ -52,6 +52,12 @@ namespace QuantLibraryTests
                 throw std::invalid_argument("Invalid tenor: " + t);
             }
         };
+        struct Errors
+        {
+            std::string tenor;
+            double err;
+
+        };
         TEST_METHOD(OISBootstrapperCurveConstruction)
         {
             //Paramètres standard utilisés
@@ -88,6 +94,30 @@ namespace QuantLibraryTests
 
             OISBootstrapper oISBootstrapper{ OISQuotes,referenceDate,dayCounter,convention};
            Curve curve=oISBootstrapper.curveBuilder();
+           std::vector<Errors> errorsNPV;
+           for (auto& ois : oISDatas)
+           {
+
+               Period tenor = StringTenorToPeriod(ois);
+               Period annually{ 1,UnitPeriod::Y };
+               Date maturityDate = startDate.addPeriod(tenor);
+               Schedule schedule(
+                   startDate,
+                   maturityDate,
+                   tenor,
+                   calendar,
+                   businessDayConvention,
+                   DateGenerationRule::Forward,
+                   false);
+               FixedLeg fixedleg{ schedule,(ois.ask+ois.bid)/2.0,dayCounter,convention};
+               OvernightLeg overnightLeg{ schedule,dayCounter,convention,index};
+               OISSwap oISSwap{ fixedleg ,overnightLeg,1,curve };
+               Errors e{ ois.tenor,oISSwap.npv() };
+               errorsNPV.push_back(e);
+               Assert::AreEqual(0.0, oISSwap.npv(), 1.e-05,(L"Swap tenor " + std::wstring(ois.tenor.begin(), ois.tenor.end())+L"n'est pas zero").c_str());
+
+           }
+
         }
             
         

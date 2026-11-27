@@ -18,7 +18,7 @@ namespace Quant
             const Schedule& scheduleFloatLeg,
             double lowerBound=0.5,
             double upperBound=1.5,
-            double tolerance=1e-10,
+            double tolerance=1e-12,
             unsigned int maxIterations=100);
        
         CurvePoint curvePoint() const;

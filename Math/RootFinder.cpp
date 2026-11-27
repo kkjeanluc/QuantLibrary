@@ -20,7 +20,7 @@ namespace Quant {
             );
         }
 
-    
+
         if (!std::isfinite(lowerBound) ||
             !std::isfinite(upperBound) ||
             lowerBound >= upperBound) {
@@ -122,3 +122,4 @@ namespace Quant {
     }
 
 }
+
