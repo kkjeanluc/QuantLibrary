@@ -212,7 +212,7 @@ namespace Quant
                 OvernightRatePeriod{
                     currentDate,
                     periodEnd,
-                    0.0,  // rate de be given later
+                    0.0,  // rate to be given later
                     alpha
                 }
             );

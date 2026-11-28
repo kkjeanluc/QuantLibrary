@@ -1,15 +1,17 @@
 #include "FloatingLeg.h"
 #include"CashFlow.h"
 #include "InterestRateIndexes/InterestRateIndex.h"
+#include "Curves/Interpolation.h"
 #include <memory>
 #include <stdexcept>
+#include <cmath>
 #include <utility>
 namespace Quant
 {
 	FloatingLeg::FloatingLeg(const Schedule& schedule,
 		const DayCounter& dayCounter,
 		DayCounter::DayCountConvention dayCountConvention,
-		std::shared_ptr<const InterestRateIndex> index,
+		std::shared_ptr<const IBORIndex> index,
 		double spread):
 		schedule_(schedule),
 		index_(std::move(index)),
@@ -27,7 +29,7 @@ namespace Quant
 
 	const Schedule& FloatingLeg::schedule() const { return schedule_; }
 	const DayCounter& FloatingLeg::dayCounter() const { return dayCounter_; }
-	const InterestRateIndex& FloatingLeg::index() const { return *index_; } 
+	const IBORIndex& FloatingLeg::index() const { return *index_; } 
 	double FloatingLeg::spread() const { return spread_; }
 	CashFlow FloatingLeg::coupon(double nominal, const Date& startDate, const Date& endDate, const Date& paymentDate, double floatingRate)  const
 	{
@@ -77,4 +79,42 @@ namespace Quant
 		}
 		return cashFlows;
 	}
+
+	double FloatingLeg::projectFloatingRate(const Date& startDate, const Date& endDate, const Curve& forwardCurve) const
+	{
+
+			const double dfStart = Interpolation::logLinear(
+				forwardCurve,
+				startDate
+			);
+
+			const double dfEnd = Interpolation::logLinear(
+				forwardCurve,
+				endDate
+			);
+
+			if (dfStart <= 0.0 || dfEnd <= 0.0) {
+				throw std::runtime_error(
+					"FloatingLeg: discount factors must be positive."
+				);
+			}
+		
+			const double alpha = dayCounter_.yearFraction(
+				startDate,
+				endDate,
+				dayCountConvention_
+			);
+
+			if (!std::isfinite(alpha) || alpha <= 0.0)
+			{
+				throw std::runtime_error(
+					"FloatingLeg: invalid accrual period."
+				);
+			}
+
+			return (dfStart / dfEnd - 1.0) / alpha;
+
+	}
+
+
 }

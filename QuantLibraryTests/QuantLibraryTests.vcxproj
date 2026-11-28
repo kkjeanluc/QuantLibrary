@@ -156,6 +156,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="IRSTest.cpp" />
     <ClCompile Include="OISBoostrapperTest.cpp" />
     <ClCompile Include="DepositTests.cpp" />
     <ClCompile Include="FixedLegTest.cpp" />

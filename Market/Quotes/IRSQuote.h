@@ -6,10 +6,10 @@
 #include <string>
 namespace Quant
 {
-	class SwapQuote : public MarketQuote
+	class IRSQuote : public MarketQuote
 	{
 	public:
-		SwapQuote(Date& date, Date& startDate, Date& maturity , double nominal, double bid, double ask,
+		IRSQuote(Date& date, Date& startDate, Date& maturity , double nominal, double bid, double ask,
 			const Period& fixedAccrualFrequency, const Period& floatingAccrualFrequency, std::string indexName, const DayCounter& dayCounter,
 			DayCounter::DayCountConvention convention, BusinessDayConvention businessDayConvention,const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
 			MarketQuote(date,startDate, maturity,

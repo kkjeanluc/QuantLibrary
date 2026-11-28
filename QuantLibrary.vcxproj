@@ -138,6 +138,7 @@
     <ClCompile Include="Curves\Interpolation.cpp" />
     <ClCompile Include="Curves\OISBootstrapper.cpp" />
     <ClCompile Include="Instruments\Deposit.cpp" />
+    <ClCompile Include="Instruments\IRS.cpp" />
     <ClCompile Include="Market\Helpers\DepositRateHelper.cpp" />
     <ClCompile Include="Instruments\FixedLeg.cpp" />
     <ClCompile Include="Instruments\FloatingLeg.cpp" />
@@ -151,6 +152,7 @@
     <ClCompile Include="InterestRateIndexes\IBORIndex.cpp" />
     <ClCompile Include="InterestRateIndexes\InterestRateIndex.cpp" />
     <ClCompile Include="InterestRateIndexes\OvernightIndex.cpp" />
+    <ClCompile Include="Market\Helpers\IRSHelper.cpp" />
     <ClCompile Include="Market\Helpers\OISHelper.cpp" />
     <ClCompile Include="Market\MarketData.cpp" />
     <ClCompile Include="Market\YieldCurve.cpp" />
@@ -182,6 +184,7 @@
     <ClInclude Include="Curves\OISBootstrapper.h" />
     <ClInclude Include="Instruments\CashFlow.h" />
     <ClInclude Include="Instruments\Deposit.h" />
+    <ClInclude Include="Instruments\IRS.h" />
     <ClInclude Include="Market\Helpers\DepositRateHelper.h" />
     <ClInclude Include="Instruments\FixedLeg.h" />
     <ClInclude Include="Instruments\FloatingLeg.h" />
@@ -195,13 +198,14 @@
     <ClInclude Include="InterestRateIndexes\IBORIndex.h" />
     <ClInclude Include="InterestRateIndexes\InterestRateIndex.h" />
     <ClInclude Include="InterestRateIndexes\OvernightIndex.h" />
+    <ClInclude Include="Market\Helpers\IRSHelper.h" />
     <ClInclude Include="Market\Helpers\OISHelper.h" />
     <ClInclude Include="Market\Quotes\DepositQuote.h" />
     <ClInclude Include="Market\Quotes\FRAQuote.h" />
     <ClInclude Include="Market\MarketData.h" />
     <ClInclude Include="Market\Quotes\MarketQuote.h" />
     <ClInclude Include="Market\Quotes\OISQuote.h" />
-    <ClInclude Include="Market\Quotes\SwapQuote.h" />
+    <ClInclude Include="Market\Quotes\IRSQuote.h" />
     <ClInclude Include="Market\YieldCurve.h" />
     <ClInclude Include="Math\RootFinder.h" />
     <ClInclude Include="Methods\AnalyticMethod.h" />

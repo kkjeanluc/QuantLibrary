@@ -21,15 +21,19 @@ namespace Quant
             throw std::invalid_argument(
                 "tenor must be positive");
 
-       
+        if (!(startDate < endDate))
+            throw std::invalid_argument(
+                "Schedule: endDate must be strictly greater than startDate");
+
         if (rule == DateGenerationRule::Forward)
         {
             unadjustedDates_.push_back(startDate);
-            Date currentDate = startDate;
+            Date refDate = startDate;
+            Period cumulativePeriod = tenor;
 
             while (true)
             {
-                Date nextDate = currentDate.addPeriod(tenor);
+                Date nextDate = refDate.addPeriod(cumulativePeriod);
 
                 if (endOfMonth && startDate.isEndOfMonth())
                 {
@@ -40,7 +44,8 @@ namespace Quant
                     break;
 
                 unadjustedDates_.push_back(nextDate);
-                currentDate = nextDate;
+                cumulativePeriod = Period{ cumulativePeriod.length() + tenor.length(),cumulativePeriod.periodicity() };
+               // currentDate = nextDate;
             }
 
             if (!(unadjustedDates_.back() == endDate))
@@ -48,14 +53,14 @@ namespace Quant
                 unadjustedDates_.push_back(endDate);
             }
         }
-        else
+        else if (rule == DateGenerationRule::Backward)
         {
             unadjustedDates_.push_back(endDate);
-            Date currentDate = endDate;
-
+            Date refDate = endDate;
+            Period cumulativePeriod = tenor;
             while (true)
             {
-                Date previousDate = currentDate.withdrawPeriod(tenor);
+                Date previousDate = refDate.withdrawPeriod(cumulativePeriod);
 
                 if (endOfMonth && endDate.isEndOfMonth())
                 {
@@ -66,7 +71,8 @@ namespace Quant
                     break;
 
                 unadjustedDates_.push_back(previousDate);
-                currentDate = previousDate;
+                 cumulativePeriod= Period{ cumulativePeriod.length() + tenor.length(),cumulativePeriod.periodicity() };
+               // currentDate = previousDate;
             }
 
             if (!(unadjustedDates_.back() == startDate))
@@ -78,13 +84,43 @@ namespace Quant
                 unadjustedDates_.begin(),
                 unadjustedDates_.end());
         }
-     
+        else
+        {
+            throw std::invalid_argument("Unsupported date generation rule");
+        }   
+
         for (const Date& date : unadjustedDates_)
         {
-            adjustedDates_.push_back(calendar.adjust(date, convention));
+
+            Date adjustedDate = calendar.adjust(date, convention);
+            if (!adjustedDates_.empty() &&
+                adjustedDate < adjustedDates_.back())
+            {
+                throw std::invalid_argument(
+                    "Schedule: adjusted dates are not chronologically ordered."
+                );
+            }
+
+            if (!findDate(adjustedDate))
+            {
+                adjustedDates_.push_back(adjustedDate);
+               // // Avoid duplicate adjusted dates caused by calendar adjustment
+            }
+           
         }
     }
+    bool Schedule::findDate(const Date& date) const
+    {
+        auto it = std::find_if(
+            adjustedDates_.begin(),
+            adjustedDates_.end(),
+            [&date](const Date& d)
+            {
+                return d == date;
+            });
 
+        return it != adjustedDates_.end();
+    }
     const std::vector<Date>& Schedule::adjustedDates() const
     {
         return adjustedDates_;

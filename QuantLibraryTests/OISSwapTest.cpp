@@ -25,7 +25,7 @@ namespace QuantLibraryTests
 	TEST_CLASS(OISSwapTest)
 	{
 	public:
-		TEST_METHOD(OISSwapTest_Roricing)
+		TEST_METHOD(OISSwapTest_Rericing)
 		{
 			
 			const Date referenceDate(19, 10, 2026);

@@ -24,6 +24,7 @@ namespace Quant
         const std::vector<Date>& adjustedDates() const;
         const std::vector<Date>& unadjustedDates() const;
         const std::size_t numberOfCoupons() const;
+        bool findDate(const Date& date) const;
         
         
         std::size_t size() const;
