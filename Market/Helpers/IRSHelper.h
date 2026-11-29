@@ -11,8 +11,6 @@ namespace Quant
         const IRSQuote& iRS,
             const Curve& forwardCurve,
             const Curve& discountCurve,
-            const DayCounter& curveDayCounter,
-            DayCounter::DayCountConvention curveConvention,
             const Schedule& scheduleFixLeg,
             const Schedule& scheduleFloatLeg,
             double lowerBound = 0.5,
@@ -31,8 +29,6 @@ namespace Quant
         double upperBound_;
         double tolerance_;
         unsigned int maxIterations_;
-        const DayCounter& curveDayCounter_;
-        DayCounter::DayCountConvention curveConvention_;
 
 	};
 

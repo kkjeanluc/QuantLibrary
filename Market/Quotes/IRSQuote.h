@@ -11,7 +11,7 @@ namespace Quant
 	class IRSQuote : public MarketQuote
 	{
 	public:
-		IRSQuote(Date& date, Date& startDate, Date& maturity, double bid, double ask,
+		IRSQuote( const Date& date,  const Date& startDate, const Date& maturity, double bid, double ask,
 			const Period& fixedAccrualFrequency, const Period& floatingAccrualFrequency, std::shared_ptr<const IBORIndex> index, const DayCounter& fixedLegDayCounter, const DayCounter& floatingLegDayCounter,
 			DayCounter::DayCountConvention fixedConvention, DayCounter::DayCountConvention floatingConvention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
 			MarketQuote(date, startDate, maturity,
