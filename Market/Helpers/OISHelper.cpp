@@ -8,8 +8,6 @@ namespace Quant
 	OISHelper::OISHelper(
 		const OISQuote& oIS,
 		const Curve& curve, 
-		const DayCounter& curveDayCounter,
-		DayCounter::DayCountConvention curveConvention, 
 		const Schedule& scheduleFixLeg,
 		const Schedule& scheduleFloatLeg,
 		double lowerBound,
@@ -18,8 +16,6 @@ namespace Quant
 		unsigned int maxIterations):
 		oISQuote_(oIS),
 		curve_(curve),
-		curveDayCounter_(curveDayCounter),
-		curveConvention_(curveConvention),
 		scheduleFixLeg_(scheduleFixLeg),
 		scheduleFloatLeg_(scheduleFloatLeg),
 		lowerBound_(lowerBound),
@@ -62,17 +58,17 @@ namespace Quant
 		FixedLeg fixedLeg(
 			scheduleFixLeg_,
 			oISQuote_.mid(), 
-			oISQuote_.dayCounter(),
-			oISQuote_.convention());
+			oISQuote_.fixedLegDayCounter(),
+			oISQuote_.fixedConvention());
 		OvernightLeg overnightLeg(
 			scheduleFloatLeg_,
-			oISQuote_.index()->dayCounter(),
-			oISQuote_.index()->convention(),
+			oISQuote_.floatingLegDayCounter(),//index()->dayCounter(),
+			oISQuote_.floatingConvention(),//->convention(),
 			oISQuote_.index()
 		);
-		OISSwap swap(fixedLeg, overnightLeg, 1.0, curve_);
+		OISSwap oISwap(fixedLeg, overnightLeg, 1.0, curve_);
 		const Date& maturity= oISQuote_.quoteMaturity();
-		double time = curveDayCounter_.yearFraction(curve_.referenceDate(), maturity, curveConvention_);
+		double time = curve_.dayCounter().yearFraction(curve_.referenceDate(), maturity, curve_.convention());
 		
 		//function to be evaluate
 		auto objective = [&](double candidateDF)
@@ -84,7 +80,7 @@ namespace Quant
 					CurvePoint{ maturity, time, candidateDF }
 				);
 
-				return swap.npv(trialCurve);
+				return oISwap.npv(trialCurve);
 			};
 
 		double  discountFactor = RootFinder::bisection(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);

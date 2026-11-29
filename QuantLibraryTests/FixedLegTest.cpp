@@ -48,7 +48,7 @@ namespace QuantLibraryTests
                 BusinessDayConvention::Following,
                 DateGenerationRule::Forward,
                 false);
-            std::shared_ptr<const OvernightIndex> Index = std::make_shared<ESTR>(dayCounter, convention);
+            //std::shared_ptr<const OvernightIndex> Index = std::make_shared<ESTR>(dayCounter, convention);
 
             FixedLeg fixedLeg(
                 schedule,
@@ -56,19 +56,27 @@ namespace QuantLibraryTests
                 dayCounter,
                 DayCounter::DayCountConvention::Actual360);
             // number of coupon
+            const auto coupons = fixedLeg.coupons(100.0);
             Assert::AreEqual<std::size_t>(
                 5,
-                fixedLeg.coupons(100.0).size()
+                coupons.size()
             );
             // check the amount of coupon
             int j=0;
-            for (const auto &i : fixedLeg.coupons(100.0))
+            for (const auto &i : coupons)
             {
-                j += 1;
+                
                 Assert::AreEqual(
-                    0.5,
+                   100.0*0.02*(schedule.adjustedDates()[j + 1] - schedule.adjustedDates()[j])/360.0,
                     i.couponAmount,10e-10,
-                    (L"The coupon " + std::to_wstring(j) + L" is not ok").c_str()
+                    (L"The coupon " + std::to_wstring(j) + L" is not ok").c_str() );
+                j += 1;
+            }
+
+            for (std::size_t j = 0; j < coupons.size(); ++j)
+            {
+                Assert::IsTrue(
+                    coupons[j].paymentDate == schedule.adjustedDates()[j + 1]
                 );
             }
            

@@ -15,19 +15,23 @@ namespace Quant
 				maturity,				
 				QuoteType::FRA,
 				bid,
-				ask,
-				dayCounter,
-				convention, businessDayConvention),
-			indexName_(indexName)
+				ask,businessDayConvention),
+			indexName_(indexName),
+			dayCounter_(dayCounter),
+			convention_(convention)
 	
 		{
 		};
 
 		const std::string& indexName() const { return indexName_; }
-
+		double yearFraction() const { return dayCounter_.yearFraction(quoteStartDate(), quoteMaturity(), convention_); }
+		const DayCounter dayCounter() const { return dayCounter_; };
 		
 	private:
 		std::string indexName_;
+		DayCounter dayCounter_;
+		DayCounter::DayCountConvention convention_;
+
 		
 
 	};

@@ -9,7 +9,8 @@ namespace Quant
 	public:
         IRSHelper(
         const IRSQuote& iRS,
-            const Curve& curve,
+            const Curve& forwardCurve,
+            const Curve& discountCurve,
             const DayCounter& curveDayCounter,
             DayCounter::DayCountConvention curveConvention,
             const Schedule& scheduleFixLeg,
@@ -21,8 +22,9 @@ namespace Quant
 
             CurvePoint curvePoint() const;
 	private:
-        const IRSQuote& iRS_;
-        const Curve& curve_;
+        const IRSQuote& iRSQuote_;
+        const Curve& forwardCurve_;
+        const Curve& discountCurve_;
         const Schedule& scheduleFixLeg_;
         const Schedule& scheduleFloatLeg_;
         double lowerBound_;

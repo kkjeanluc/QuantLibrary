@@ -2,12 +2,17 @@
 #include "Market/Helpers/IRSHelper.h"
 #include"Curves/Curve.h"
 #include <stdexcept>
+#include "Instruments/FixedLeg.h"
+#include "Instruments/floatingLeg.h"
+#include "Instruments/IRS.h"
+#include "Math/RootFinder.h"
 #include <cmath>
 namespace Quant 
 {
     IRSHelper::IRSHelper(
         const IRSQuote& iRS,
-        const Curve& curve,
+        const Curve& forwardCurve,
+        const Curve& discountCurve,
         const DayCounter& curveDayCounter,
         DayCounter::DayCountConvention curveConvention,
         const Schedule& scheduleFixLeg,
@@ -16,8 +21,9 @@ namespace Quant
         double upperBound,
         double tolerance,
         unsigned int maxIterations) :
-        iRS_(iRS),
-        curve_(curve),
+        iRSQuote_(iRS),
+        forwardCurve_(forwardCurve),
+        discountCurve_(discountCurve),
         curveDayCounter_(curveDayCounter),
         curveConvention_(curveConvention),
         scheduleFixLeg_(scheduleFixLeg),
@@ -49,19 +55,49 @@ namespace Quant
             );
         }
 
-        if (!(curve_.referenceDate() < iRS_.quoteMaturity()))
+        if (!(discountCurve_.referenceDate() < iRSQuote_.quoteMaturity()))
+        {
+            throw std::invalid_argument(
+                "OISHelper: maturity must be after curve reference date."
+            );
+        }
+
+        if (!(forwardCurve_.referenceDate() < iRSQuote_.quoteMaturity()))
         {
             throw std::invalid_argument(
                 "OISHelper: maturity must be after curve reference date."
             );
         }
     }
-    /*
+    
     CurvePoint IRSHelper::curvePoint() const
     {
-        /// implementation
-        return;
-    }*/
+        FixedLeg fixedLeg{ scheduleFixLeg_,iRSQuote_.mid(),iRSQuote_.fixedLegDayCounter(),iRSQuote_.fixedConvention() };
+        FloatingLeg floatingLeg{ scheduleFloatLeg_,iRSQuote_.floatingLegDayCounter(),iRSQuote_.floatingConvention(),iRSQuote_.index()};
+        IRS iRS{ fixedLeg ,floatingLeg ,1.0,forwardCurve_,discountCurve_ };
+
+
+        const Date& maturity = iRSQuote_.quoteMaturity();
+        double time = forwardCurve_.dayCounter().yearFraction(forwardCurve_.referenceDate(), maturity, forwardCurve_.convention());
+
+        //function to be evaluate
+        auto objective = [&](double candidateDF)
+            {
+
+                Curve trialCurve = forwardCurve_;
+
+                trialCurve.addPoint(
+                    CurvePoint{ maturity, time, candidateDF }
+                );
+
+                return iRS.npv(trialCurve);
+            };
+
+        double  discountFactor = RootFinder::bisection(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
+
+        return CurvePoint{ maturity,time, discountFactor };
+
+    }
         
         
 }

@@ -59,7 +59,7 @@ namespace Quant
 			Schedule scheduleFixLeg{quote->quoteStartDate(),quote->quoteMaturity(),quote->fixedAccrualFrequency(),calendar,quote->businessDayConvention()};
 			Schedule scheduleFloatLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->floatingPaymentFrequency(),calendar,quote->businessDayConvention()};
 
-			OISHelper helper{ *quote,curve, dayCounter_,convention_,scheduleFixLeg, scheduleFloatLeg };		
+			OISHelper helper{ *quote,curve,scheduleFixLeg, scheduleFloatLeg };		
 		
 
 			curve.addPoint(helper.curvePoint());

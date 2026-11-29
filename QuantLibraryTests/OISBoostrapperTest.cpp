@@ -61,15 +61,26 @@ namespace QuantLibraryTests
         TEST_METHOD(OISBootstrapperCurveConstruction)
         {
             //Paramètres standard utilisés
-            DayCounter dayCounter;
-            DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
+           // DayCounter dayCounter;
+           // DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
             BusinessDayConvention businessDayConvention = BusinessDayConvention::Following;
+
+
+            const DayCounter dayCounterCurve;
+            DayCounter::DayCountConvention conventionCurve = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterFloating;
+            DayCounter::DayCountConvention conventionFloating = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterFixed;
+            DayCounter::DayCountConvention conventionFixed = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterIndex;
+            DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
+
             Date referenceDate(25, 11, 2026);
             Date QuoteDate(25, 11, 2026);
             TARGETCalendar calendar;
             Date startDate = calendar.adjust(QuoteDate + 2, businessDayConvention);  //     startDate= Spot(J+2)          
             
-            std::shared_ptr<const OvernightIndex> index = std::make_shared<ESTR>(dayCounter, convention);
+            std::shared_ptr<const OvernightIndex> index = std::make_shared<ESTR>(dayCounterIndex, conventionIndex);
 
             std::string path = "C:/Users/kkjea/source/repos/QuantLibrary/Data/Market/EUR_ESTR_OIS_Market_Quotes.csv";
             std::vector<CsvReader::OISMarketData> oISDatas = CsvReader::readOIS(path);
@@ -88,11 +99,11 @@ namespace QuantLibraryTests
                     businessDayConvention,
                     DateGenerationRule::Forward,
                     false);
-                auto oisQuote = std::make_shared<OISQuote>( QuoteDate,startDate,maturityDate,ois.bid,ois.ask,tenor,index,dayCounter,convention,businessDayConvention,annually,annually );
+                auto oisQuote = std::make_shared<OISQuote>( QuoteDate,startDate,maturityDate,ois.bid,ois.ask,tenor,index,dayCounterFixed,dayCounterFloating,conventionFixed,conventionFloating,businessDayConvention,annually,annually );
                 OISQuotes.push_back(oisQuote);
             };
 
-            OISBootstrapper oISBootstrapper{ OISQuotes,referenceDate,dayCounter,convention};
+            OISBootstrapper oISBootstrapper{ OISQuotes,referenceDate,dayCounterCurve,conventionCurve };
            Curve curve=oISBootstrapper.curveBuilder();
            std::vector<Errors> errorsNPV;
            for (auto& ois : oISDatas)
@@ -109,8 +120,8 @@ namespace QuantLibraryTests
                    businessDayConvention,
                    DateGenerationRule::Forward,
                    false);
-               FixedLeg fixedleg{ schedule,(ois.ask+ois.bid)/2.0,dayCounter,convention};
-               OvernightLeg overnightLeg{ schedule,dayCounter,convention,index};
+               FixedLeg fixedleg{ schedule,(ois.ask+ois.bid)/2.0,dayCounterFixed,conventionFixed};
+               OvernightLeg overnightLeg{ schedule,dayCounterFloating,conventionFloating,index};
                OISSwap oISSwap{ fixedleg ,overnightLeg,1,curve };
                Errors e{ ois.tenor,oISSwap.npv() };
                errorsNPV.push_back(e);

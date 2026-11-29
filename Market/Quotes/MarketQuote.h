@@ -21,17 +21,13 @@ namespace Quant
 			QuoteType type,
 			double bid,
 			double ask, 
-			const DayCounter& dayCounter,
-			DayCounter::DayCountConvention convention, 
 			BusinessDayConvention businessDayConvention= BusinessDayConvention::ModifiedFollowing):
 			quoteDate_(date),
 			quoteStartDate_(startDate),
 			quoteMaturity_(maturity),
 			quoteType_(type),
 			bid_(bid),
-			ask_(ask),
-			dayCounter_(dayCounter),
-			convention_(convention),
+			ask_(ask),	
 			businessDayConvention_(businessDayConvention){};
 		virtual ~MarketQuote() = default;
 		const Date& quoteDate() const { return quoteDate_; }
@@ -41,9 +37,6 @@ namespace Quant
 		double bid() const { return bid_; }
 		double ask() const { return ask_; }
 		double mid() const { return (bid_+ask_)/2.0; }
-		const DayCounter& dayCounter() const { return dayCounter_; }
-		const DayCounter::DayCountConvention convention() const { return convention_; }
-		double yearFraction() const { return dayCounter().yearFraction(quoteStartDate_, quoteMaturity_, convention_); }
 		BusinessDayConvention businessDayConvention() const { return businessDayConvention_; }
 	private:
 		Date quoteDate_;
@@ -52,8 +45,6 @@ namespace Quant
 		QuoteType quoteType_;
 		double bid_;
 		double ask_;
-		DayCounter dayCounter_;
-		DayCounter::DayCountConvention convention_;
 		BusinessDayConvention businessDayConvention_;
 		
 	};

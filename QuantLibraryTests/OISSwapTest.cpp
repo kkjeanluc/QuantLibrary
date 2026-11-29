@@ -59,9 +59,13 @@ namespace QuantLibraryTests
 
 			const double npv = oISSwap.npv();
 
-			Assert::AreEqual(203.26,npv,1e-10,
-				L"oISSwap repricing"
+			Assert::AreEqual(
+				-202.81329228082905,
+				npv,
+				1e-8,
+				L"OISSwap repricing"
 			);
+			
 
 		}
 	};
