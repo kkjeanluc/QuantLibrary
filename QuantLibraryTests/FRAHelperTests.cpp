@@ -150,8 +150,8 @@ namespace QuantLibraryTests
             const FRAHelper helper(fra, curve);
 
             // Act
-            const CurvePoint result = helper.curvePoint(
-                dayCounter, convention);
+            const CurvePoint result = helper.curvePoint();
+                
 
             // Expected log-linear interpolation at startTime
             const double weight =

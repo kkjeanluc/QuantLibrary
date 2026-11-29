@@ -135,6 +135,7 @@
     <ClCompile Include="Core\TARGETCalendar.cpp" />
     <ClCompile Include="Core\Period.cpp" />
     <ClCompile Include="Curves\Curve.cpp" />
+    <ClCompile Include="Curves\IBORBoostrapper.cpp" />
     <ClCompile Include="Curves\Interpolation.cpp" />
     <ClCompile Include="Curves\OISBootstrapper.cpp" />
     <ClCompile Include="Instruments\Deposit.cpp" />
@@ -180,6 +181,7 @@
     <ClInclude Include="Core\TARGETCalendar.h" />
     <ClInclude Include="Core\Weekdays.h" />
     <ClInclude Include="Curves\Curve.h" />
+    <ClInclude Include="Curves\IBORBoostrapper.h" />
     <ClInclude Include="Curves\Interpolation.h" />
     <ClInclude Include="Curves\OISBootstrapper.h" />
     <ClInclude Include="Instruments\CashFlow.h" />

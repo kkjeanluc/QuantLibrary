@@ -11,9 +11,7 @@ namespace Quant
     {
     }
 
-    CurvePoint FRAHelper::curvePoint(
-        const DayCounter& curveDayCounter,
-        DayCounter::DayCountConvention convention) const
+    CurvePoint FRAHelper::curvePoint() const
     {
 
         double discountFactorStart;
@@ -29,10 +27,10 @@ namespace Quant
   
         }
 
-       const double  time = curveDayCounter.yearFraction(
+       const double  time = curve_.dayCounter().yearFraction(
             curve_.referenceDate(),
             fRA_.quoteMaturity(),
-            convention);
+           curve_.convention());
 
         const double rate = fRA_.mid();  // According to convention used
         const double alpha = fRA_.yearFraction();//.dayCounter().yearFraction(fRA_.quoteStartDate(), fRA_.quoteMaturity(), fRA_.convention());

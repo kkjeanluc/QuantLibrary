@@ -10,7 +10,7 @@ namespace Quant
         FRAHelper(const FRAQuote& fRA, const Curve& curve);
 
         //double discountFactor(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;
-        CurvePoint curvePoint(const DayCounter& curveDayCounter, DayCounter::DayCountConvention convention) const;
+        CurvePoint curvePoint() const;
 
     private:
         FRAQuote fRA_;

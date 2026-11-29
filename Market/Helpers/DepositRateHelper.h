@@ -10,7 +10,7 @@ namespace Quant
         DepositRateHelper(const DepositQuote& deposit,const Curve& curve);
 
         double discountFactor() const;
-        CurvePoint curvePoint(const DayCounter& curveDayCounter,DayCounter::DayCountConvention convention) const;
+        CurvePoint curvePoint() const;
 
     private:
         DepositQuote deposit_;
