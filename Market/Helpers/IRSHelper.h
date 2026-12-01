@@ -13,7 +13,7 @@ namespace Quant
             const Curve& discountCurve,
             const Schedule& scheduleFixLeg,
             const Schedule& scheduleFloatLeg,
-            double lowerBound = 0.5,
+            double lowerBound = 0.1,
             double upperBound = 1.5,
             double tolerance = 1e-10,
             unsigned int maxIterations = 100);

@@ -217,6 +217,10 @@ namespace Quant
 			month_ == d.month_ &&
 			year_ == d.year_;
 	}
+	bool Date::operator!=(const Date& other) const
+	{
+		return !(*this == other);
+	}
 	Date Date::addPeriod(const Period& period) const
 	{
 

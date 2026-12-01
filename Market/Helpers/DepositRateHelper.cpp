@@ -1,4 +1,5 @@
 #include "DepositRateHelper.h"
+#include "Curves/Interpolation.h"
 #include <cmath>
 #include <stdexcept>
 
@@ -18,13 +19,22 @@ namespace Quant
 
     double DepositRateHelper::discountFactor() const
     {
-        if (!(deposit_.quoteStartDate()== curve_.referenceDate())) // For the first instruments (deposit) make sure refdate=quoteStartDate
-        {
-            throw std::invalid_argument ("DepositRateHelper: deposit start date must match curve reference date."); 
-        }
+   
         const double rate = deposit_.mid(); // According to convention used
         const double alpha = deposit_.yearFraction();//.dayCounter().yearFraction(deposit_.quoteStartDate(), deposit_.quoteMaturity(), deposit_.convention());
 
+         double discountFactorStart;
+        try
+        {
+            discountFactorStart = curve_.findPoint(deposit_.quoteStartDate()).value;
+
+
+        }
+        catch (const std::out_of_range&)
+        {
+            discountFactorStart = Interpolation::logLinear(curve_, deposit_.quoteStartDate());
+
+        }
         const double denominator = 1.0 + rate * alpha;
 
         if (!std::isfinite(denominator) || denominator <= 0.0)
@@ -33,6 +43,6 @@ namespace Quant
                 "DepositRateHelper: invalid discount factor denominator.");
         }
 
-        return 1.0 / denominator;
+        return discountFactorStart / denominator;
     }
 }

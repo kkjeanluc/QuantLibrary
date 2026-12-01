@@ -8,9 +8,9 @@ namespace Quant
 	class DepositQuote : public MarketQuote
 	{
 	public:
-		DepositQuote(const Date& date, const Date& startDate, const Date& maturity, double bid, double ask,
+		DepositQuote(const Date& quoteDate, const Date& startDate, const Date& maturity, double bid, double ask,
 			const std::string& indexName, const DayCounter& dayCounter,DayCounter::DayCountConvention convention, BusinessDayConvention businessDayConvention) :
-			MarketQuote(date,
+			MarketQuote(quoteDate,
 				startDate,
 				maturity,				
 				QuoteType::Deposit,

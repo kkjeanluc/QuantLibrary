@@ -9,9 +9,9 @@ namespace Quant
 	class FRAQuote : public MarketQuote
 	{
 	public:
-		FRAQuote(const Date& date, const Date& startDate, const Date& maturity, double bid, double ask,
+		FRAQuote(const Date& quoteDate, const Date& startDate, const Date& maturity, double bid, double ask,
 			const std::string& indexName, const DayCounter& dayCounter, DayCounter::DayCountConvention convention,BusinessDayConvention businessDayConvention) :
-			MarketQuote(date, startDate, 
+			MarketQuote(quoteDate, startDate,
 				maturity,				
 				QuoteType::FRA,
 				bid,

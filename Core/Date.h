@@ -15,6 +15,7 @@ namespace Quant {
 		Date operator-(int day) const;
 		bool operator<(const Date& d1) const;
 		bool operator==(const Date& d) const;
+		bool operator!=(const Date& other) const;	
 		long serialNumber() const;
 		Weekday weekday() const;
 		static Date easterSunday(int year);

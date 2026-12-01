@@ -40,8 +40,17 @@ namespace Quant
 		std::vector<CurvePoint> points{ CurvePoint(referenceDate_, 0.0, 1.00000) };
 		Curve curve{ points,referenceDate_ , dayCounter_, convention_ };
 		TARGETCalendar calendar;
-		for (const auto& marketQuote : marketQuotes)
-		{
+		
+			for (std::size_t i = 0; i < marketQuotes.size(); i++)
+			{
+				const auto& marketQuote = marketQuotes[i];
+			
+				if (i == 0 && marketQuote->quoteStartDate() != referenceDate_)
+				{
+					throw std::invalid_argument(
+						"IBORBootstrapper: first calibration instrument must start at curve reference date.");
+				}
+
 			switch (marketQuote->quoteType())
 			{
 			case QuoteType::Deposit: {
@@ -57,7 +66,7 @@ namespace Quant
 			case QuoteType::FRA: {
 				auto quote = std::dynamic_pointer_cast<const FRAQuote>(marketQuote);
 				if (!quote)
-					throw std::invalid_argument("Invalid DepositQuote type.");
+					throw std::invalid_argument("Invalid FRA type.");
 				FRAHelper helper{ *quote,curve };
 				curve.addPoint(helper.curvePoint());
 
@@ -65,11 +74,11 @@ namespace Quant
 			}
 			case QuoteType::Swap: {
 				auto quote = std::dynamic_pointer_cast<const IRSQuote>(marketQuote);
-				
+				if (!quote)
+					throw std::invalid_argument("Invalid Swap type.");
+
 				Schedule scheduleFixLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->fixedAccrualFrequency(),calendar,quote->businessDayConvention() };
 				Schedule scheduleFloatLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->floatingPaymentFrequency(),calendar,quote->businessDayConvention() };
-				if (!quote)
-					throw std::invalid_argument("Invalid DepositQuote type.");
 				IRSHelper helper{ *quote,curve,discountCurve_,scheduleFixLeg, scheduleFloatLeg };
 				curve.addPoint(helper.curvePoint());
 			
