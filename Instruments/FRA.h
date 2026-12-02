@@ -4,13 +4,14 @@
 #include "Core/Calendar.h"
 #include "Core/DayCounter.h"
 #include "Core/BusinessDayConvention.h"
+#include "Curves/Curve.h"
 #include <memory>
 namespace Quant
 {
 	class FRA :public Instrument
 	{
 	public:
-		FRA(const Date& initialDate,
+		FRA(const Date& accrualStartDate,
 			const Date& startDate,
 			const Date& maturityDate,
 			double nominal,
@@ -20,7 +21,9 @@ namespace Quant
 			std::shared_ptr<const Calendar> calendar,
 			int fixingDays,
 			BusinessDayConvention businessDayConvention,
-			DayCounter::DayCountConvention dayCountConvention);
+			DayCounter::DayCountConvention dayCountConvention,
+			const Curve& forwardCurve,
+			const Curve& discountCurve);
 		double marketRate() const;
 		const DayCounter& dayCounter() const;
 		std::shared_ptr<const Calendar> calendar() const;
@@ -29,7 +32,12 @@ namespace Quant
 		std::string type() const override;
 		DayCounter::DayCountConvention dayCountConvention() const;
 		double yearFraction() const;
-		const Date& initialDate() const;
+		double forwardRate() const;
+		const Date& accrualStartDate() const;
+		Date adjustedStartDate() const;
+		Date adjustedMaturityDate() const;
+		Date adjustedAccrualStartDate() const;
+		const double npv() const;
 	private:
 		double marketRate_;
 		DayCounter dayCounter_;
@@ -37,7 +45,10 @@ namespace Quant
 		int fixingDays_;
 		BusinessDayConvention businessDayConvention_;
 		DayCounter::DayCountConvention dayCountConvention_;
-		Date initialDate_;
+		Date accrualStartDate_;
+		Curve forwardCurve_;
+		Curve discountCurve_;
+
 
 	};
 }

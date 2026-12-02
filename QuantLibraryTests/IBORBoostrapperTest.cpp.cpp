@@ -31,7 +31,6 @@
 #include <sstream>
 #include <cmath>
 #include <vector>
-#include <stdexcept>
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Quant;
 namespace QuantLibraryTests
@@ -126,6 +125,112 @@ namespace QuantLibraryTests
 
             OISBootstrapper oISBootstrapper{ OISQuotes,referenceDate,dayCounterCurve,conventionCurve };
             return oISBootstrapper.curveBuilder();
+        }
+
+        Curve ForwardCurveCalibration() 
+        {
+            BusinessDayConvention businessDayConvention = BusinessDayConvention::Following;
+            const DayCounter dayCounterCurve;
+            DayCounter::DayCountConvention conventionCurve = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterFloating;
+            DayCounter::DayCountConvention conventionFloating = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterFixed;
+            DayCounter::DayCountConvention conventionFixed = DayCounter::DayCountConvention::Actual360;
+            const DayCounter dayCounterIndex;
+            DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
+
+            Date referenceDate(25, 11, 2026);
+            Date quoteDate(25, 11, 2026);
+            TARGETCalendar calendar;
+            // Date startDate = calendar.adjust(QuoteDate + 2, businessDayConvention);  //     startDate= Spot(J+2)          
+
+            std::shared_ptr<const IBORIndex> index = std::make_shared<Euribor3M>(dayCounterIndex, conventionIndex);
+
+            std::string path = "C:/Users/kkjea/source/repos/QuantLibrary/Data/Market/IBORBootstrapper_MarketQuotes.csv";
+            std::vector<CsvReader::IBORMarketData> iBORDatas = CsvReader::readIBOR(path);
+            std::vector<std::shared_ptr<const MarketQuote>> iBORQuotes;
+            for (std::size_t i = 0; i < iBORDatas.size(); ++i)
+            {
+                const auto& ibor = iBORDatas[i];
+                Period maturityTenor = StringTenorToPeriod(ibor.maturityTenor);
+
+                switch (ibor.typeQuote)
+                {
+                case QuoteType::Deposit:
+                {
+                    const Date startDate = (i == 0)
+                        ? referenceDate
+                        : calendar.adjust(quoteDate + 2, businessDayConvention);
+
+                    Date maturityDate = startDate.addPeriod(maturityTenor);
+                    auto quote = std::make_shared<DepositQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention);
+                    if (!quote)
+                    {
+                        throw std::invalid_argument(" Quote not valide");
+
+                    }
+                    iBORQuotes.push_back(quote);
+                    break;
+                }
+                case QuoteType::FRA:
+                {
+                    Date quoteDateAdj = calendar.adjust(quoteDate + 2, businessDayConvention);
+                    Period startTenor = StringTenorToPeriod(ibor.startTenor);
+                    Date startDate = quoteDateAdj.addPeriod(startTenor); //     startDate= Spot(J+2) 
+                    Date maturityDate = quoteDateAdj.addPeriod(maturityTenor);
+                    auto quote = std::make_shared<FRAQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention);
+                    if (!quote)
+                    {
+                        throw std::invalid_argument(" Quote not valide");
+
+                    }
+                    iBORQuotes.push_back(quote);
+                    break;
+                }
+                case QuoteType::Swap:
+                {
+                    // Period maturityDate = StringTenorToPeriod(ibor.maturityTenor);
+                    Period fixedAccrualTenor = StringTenorToPeriod(ibor.fixedFrequency);
+                    Period floatingAccrualTenor = StringTenorToPeriod(ibor.floatingFrequency);
+                    Date startDate = calendar.adjust(quoteDate + 2, businessDayConvention); //     startDate= Spot(J+2) 
+                    Date maturityDate = startDate.addPeriod(maturityTenor);
+                    Schedule scheduleFixed(
+                        startDate,
+                        maturityDate,
+                        fixedAccrualTenor,// StringTenorToPeriod(ibor.fixedFrequency),
+                        calendar,
+                        businessDayConvention,
+                        DateGenerationRule::Forward,
+                        false);
+                    Schedule scheduleFloating(
+                        startDate,
+                        maturityDate,
+                        floatingAccrualTenor,//StringTenorToPeriod(ibor.floatingFrequency),
+                        calendar,
+                        businessDayConvention,
+                        DateGenerationRule::Forward,
+                        false);
+                    auto quote = std::make_shared<IRSQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask,
+                        fixedAccrualTenor, floatingAccrualTenor, index, dayCounterFixed,
+                        dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, fixedAccrualTenor, floatingAccrualTenor);
+                    if (!quote)
+                    {
+                        throw std::invalid_argument(" Quote not valide");
+
+                    }
+                    iBORQuotes.push_back(quote);
+                    break;
+                }
+                default:
+                    break;
+                }
+
+            };
+            const Curve& discountCurve = DiscountCurveCalibration();
+            IBORBootstrapper iBORBootstrapper{ iBORQuotes,referenceDate,dayCounterCurve,conventionCurve,discountCurve };
+            return iBORBootstrapper.curveBuilder();
+
+
         }
         TEST_METHOD(IBORBootstrapperCurveConstruction)
         {
@@ -229,6 +334,14 @@ namespace QuantLibraryTests
             const Curve& discountCurve = DiscountCurveCalibration();
             IBORBootstrapper iBORBootstrapper{ iBORQuotes,referenceDate,dayCounterCurve,conventionCurve,discountCurve};
            Curve curve=  iBORBootstrapper.curveBuilder();
+
+        }
+
+        TEST_METHOD(RepricingInstrumentWithIBORBootstrapperCurve)
+        {
+            const Curve& discountCurve = DiscountCurveCalibration();
+            const Curve& forwardCurve = ForwardCurveCalibration();
+
 
         }
     };

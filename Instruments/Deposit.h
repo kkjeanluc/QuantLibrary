@@ -4,6 +4,7 @@
 #include "Core/Calendar.h"
 #include "Core/DayCounter.h"
 #include "Core/BusinessDayConvention.h"
+#include "Curves/Curve.h"
 #include <memory>
 namespace Quant
 {
@@ -18,7 +19,8 @@ namespace Quant
 			std::shared_ptr<const Calendar> calendar,
 			int fixingDays,
 			BusinessDayConvention businessDayConvention,
-			DayCounter::DayCountConvention dayCountConvention);
+			DayCounter::DayCountConvention dayCountConvention,
+			const Curve& discountCurve);
 		double marketRate() const;
 		const DayCounter& dayCounter() const;
 		std::shared_ptr<const Calendar> calendar() const;
@@ -27,6 +29,9 @@ namespace Quant
 		std::string type() const override;
 		DayCounter::DayCountConvention dayCountConvention() const;
 		double yearFraction() const;
+		 Date adjustedStartDate() const;
+		 Date adjustedMaturityDate() const;
+		const double npv() const;
 	private:
 		double marketRate_;
 		DayCounter dayCounter_;
@@ -34,6 +39,7 @@ namespace Quant
 		int fixingDays_;
 		BusinessDayConvention businessDayConvention_;
 		DayCounter::DayCountConvention dayCountConvention_;
+		Curve discountCurve_;
 
 	};
 }

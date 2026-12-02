@@ -3,7 +3,7 @@
 #include <stdexcept>
 namespace Quant
 {
-	FRA::FRA(const Date& initialDate,
+	FRA::FRA(const Date& accrualStartDate,
 		const Date& startDate,
 		const Date& maturityDate,
 		double nominal,
@@ -13,15 +13,19 @@ namespace Quant
 		std::shared_ptr<const Calendar> calendar,
 		int fixingDays,
 		BusinessDayConvention businessDayConvention,
-		DayCounter::DayCountConvention dayCountConvention):
+		DayCounter::DayCountConvention dayCountConvention,
+		const Curve& forwardCurve,
+		const Curve& discountCurve):
 		Instrument(startDate, maturityDate, nominal, name),
-		initialDate_(initialDate),
+		accrualStartDate_(accrualStartDate),
 		marketRate_(marketRate),
 		dayCounter_(dayCounter),
 		calendar_(std::move(calendar)),
 		fixingDays_(fixingDays),
 		businessDayConvention_(businessDayConvention),
-		dayCountConvention_(dayCountConvention)
+		dayCountConvention_(dayCountConvention),
+		forwardCurve_(forwardCurve),
+		discountCurve_(discountCurve)
 	{
 		if (fixingDays_ < 0)
 		{
@@ -35,9 +39,22 @@ namespace Quant
 		}
 
 	}
-	const Date& FRA::initialDate() const
+	const Date& FRA::accrualStartDate() const
 	{
-		return initialDate_;
+		return accrualStartDate_;
+	}
+
+	Date FRA::adjustedStartDate() const
+	{
+		return calendar_->adjust(startDate(), businessDayConvention_);
+	}
+	Date FRA::adjustedMaturityDate() const
+	{
+		return calendar_->adjust(maturityDate(), businessDayConvention_);
+	}
+	Date FRA::adjustedAccrualStartDate() const
+	{
+		return calendar_->adjust(accrualStartDate_, businessDayConvention_);
 	}
 
 	std::string FRA::type() const
@@ -73,8 +90,32 @@ namespace Quant
 	double FRA::yearFraction() const
 	{
 		return dayCounter_.yearFraction(
-			startDate(),
-			maturityDate(),
+			adjustedStartDate(),
+			adjustedMaturityDate(),
 			dayCountConvention_);
+	}
+	double FRA::forwardRate() const
+	{
+		const double dfStart = forwardCurve_.discountFactor(
+			adjustedAccrualStartDate());
+
+		const double dfEnd = forwardCurve_.discountFactor(
+			adjustedMaturityDate());
+
+		const double alpha = yearFraction();
+
+		return (dfStart / dfEnd - 1.0) / alpha;
+	}
+	const double FRA::npv() const
+	{
+		const double alpha = yearFraction();
+		const double forward = forwardRate();
+
+		const double settlement =
+			nominal() * (forward - marketRate_) * alpha
+			/ (1.0 + forward * alpha);
+
+		return discountCurve_.discountFactor(adjustedAccrualStartDate())
+			* settlement;
 	}
 }

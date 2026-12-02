@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <cmath>
+#include "Interpolation.h"
 namespace Quant
 {
 	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention):
@@ -182,9 +183,25 @@ namespace Quant
 		}
 		--it;
 		return *it;
-	}
+	 }
 	 std::size_t Curve::size() const
 	 {
 		 return curve_.size();
 	 }
+
+	 const double Curve::discountFactor(const Date& date) const
+	 {
+
+		 if (this->findMaturity(date))
+		 {
+			 return  this->findPoint(date).value;
+
+		 }
+		 else
+		 {
+			 return Interpolation::logLinear(*this, date);
+		 };
+	 }
+
+
 }

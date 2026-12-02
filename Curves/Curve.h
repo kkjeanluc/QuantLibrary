@@ -30,6 +30,7 @@ namespace Quant
 		  bool findMaturity(const Date& date) const;
 		  CurvePoint findPoint(double time) const;
 		  CurvePoint findPoint(const Date& date) const;
+		 const double discountFactor(const Date& date) const;
 		  CurvePoint nextPoint(double time) const;
 		  CurvePoint prevPoint(double time) const;
 		  std::size_t size() const;
