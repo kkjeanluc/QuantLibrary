@@ -27,7 +27,7 @@
     <ClCompile Include="Market\MarketData.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="Market\YieldCurve.cpp">
+    <ClCompile Include="Curves\ZCCurve.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="Core\Date.cpp">
@@ -146,7 +146,7 @@
     <ClInclude Include="Market\MarketData.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="Market\YieldCurve.h">
+    <ClInclude Include="Curves\ZCCurve.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
     <ClInclude Include="Core\Date.h">

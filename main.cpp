@@ -1,7 +1,7 @@
 // QuantLibrary.cpp : Ce fichier contient la fonction 'main'. L'exécution du programme commence et se termine à cet endroit.
 //
 //#include "Market/MarketData.h"
-#include "Market/YieldCurve.h"
+#include "Market/ZCCurve.h"
 #include "Payoffs/EuropeanPayoff.h"
 #include "Products/Option.h"
 #include "Pricing/Pricer.h"
@@ -27,7 +27,7 @@ int main()
 
     
     Quant::DayCounter dayCounter;
-    Quant::YieldCurve curve(Points);
+    Quant::ZCCurve curve(Points);
     Quant::MarketData marketdata(100, 0.2, 0.05, 105.0);
     std::unique_ptr<Quant::Payoff> callpayoff = std::make_unique<Quant::EuropeanPayoff>(100.0, Quant::OptionType::Call);
     Quant::Option callOption(Quant::Date(31, 8, 2027), std::move(callpayoff), "USD", "EUR");
@@ -56,7 +56,7 @@ int main()
             { 10.0,0.06},
             { 30.0,0.1},
         };
-        Quant::YieldCurve Curve(Points);
+        Quant::ZCCurve Curve(Points);
 
         Curve.add({ 4.0,0.033 });
         Curve.add({ 50.0,0.15 });

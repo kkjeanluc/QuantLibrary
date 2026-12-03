@@ -156,7 +156,7 @@
     <ClCompile Include="Market\Helpers\IRSHelper.cpp" />
     <ClCompile Include="Market\Helpers\OISHelper.cpp" />
     <ClCompile Include="Market\MarketData.cpp" />
-    <ClCompile Include="Market\YieldCurve.cpp" />
+    <ClCompile Include="Curves\ZCCurve.cpp" />
     <ClCompile Include="Math\RootFinder.cpp" />
     <ClCompile Include="Models\BlackScholesModel.cpp" />
     <ClCompile Include="Models\HullWhiteModel.cpp" />
@@ -208,7 +208,7 @@
     <ClInclude Include="Market\Quotes\MarketQuote.h" />
     <ClInclude Include="Market\Quotes\OISQuote.h" />
     <ClInclude Include="Market\Quotes\IRSQuote.h" />
-    <ClInclude Include="Market\YieldCurve.h" />
+    <ClInclude Include="Curves\ZCCurve.h" />
     <ClInclude Include="Math\RootFinder.h" />
     <ClInclude Include="Methods\AnalyticMethod.h" />
     <ClInclude Include="Methods\BlackScholesAnalytic.h" />
