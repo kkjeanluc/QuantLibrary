@@ -1,14 +1,14 @@
 #pragma once
 #include "Products/Option.h"
 #include "Market/MarketData.h"
-#include "Curves/ZCCurve.h"
+#include "Curves/Curve.h"
 namespace Quant 
 {
 	class Pricer
 	{
 	public:
 		Pricer() = default;
-		double price( const Option& option,const MarketData& marketdata, const ZCCurve& ZCCurve) const;
+		double price( const Option& option,const MarketData& marketdata, const Curve& ZCCurve) const;
 
 	};
 

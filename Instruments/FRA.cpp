@@ -96,10 +96,10 @@ namespace Quant
 	}
 	double FRA::forwardRate() const
 	{
-		const double dfStart = forwardCurve_.discountFactor(
+		const double dfStart = forwardCurve_.valueAt(
 			adjustedAccrualStartDate());
 
-		const double dfEnd = forwardCurve_.discountFactor(
+		const double dfEnd = forwardCurve_.valueAt(
 			adjustedMaturityDate());
 
 		const double alpha = yearFraction();
@@ -115,7 +115,7 @@ namespace Quant
 			nominal() * (forward - marketRate_) * alpha
 			/ (1.0 + forward * alpha);
 
-		return discountCurve_.discountFactor(adjustedAccrualStartDate())
+		return discountCurve_.valueAt(adjustedAccrualStartDate())
 			* settlement;
 	}
 }

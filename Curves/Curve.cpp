@@ -5,8 +5,8 @@
 #include "Interpolation.h"
 namespace Quant
 {
-	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention):
-		curve_(curve), referenceDate_(referenceDate), dayCounter_(dayCounter), convention_(convention){}
+	Curve::Curve(const std::vector<CurvePoint>& curve, const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention, CurveType type):
+		curve_(curve), referenceDate_(referenceDate), dayCounter_(dayCounter), convention_(convention),type_(type){}
 	
 	const std::vector<CurvePoint>& Curve::curve() const
 	{
@@ -20,6 +20,11 @@ namespace Quant
 	const DayCounter& Curve::dayCounter() const
 	{
 		return dayCounter_;
+	}
+
+	CurveType Curve::type() const
+	{
+		return type_;
 	}
 
 	 DayCounter::DayCountConvention Curve::convention() const
@@ -189,9 +194,12 @@ namespace Quant
 		 return curve_.size();
 	 }
 
-	 const double Curve::discountFactor(const Date& date) const
+	 const double Curve::valueAt(const Date& date) const
 	 {
 
+		if (type_ ==CurveType::DiscountFactor)
+		 {
+		 
 		 if (this->findMaturity(date))
 		 {
 			 return  this->findPoint(date).value;
@@ -201,7 +209,23 @@ namespace Quant
 		 {
 			 return Interpolation::logLinear(*this, date);
 		 };
+		}
+		 else  
+		 {
+			 if (this->findMaturity(date))
+			 {
+				 return  this->findPoint(date).value;
+
+			 }
+			 else
+			 {
+				 return Interpolation::linear(*this, date);
+			 };
+
+		 }
+
 	 }
+
 
 
 }

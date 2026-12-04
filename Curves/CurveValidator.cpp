@@ -1,0 +1,261 @@
+#include "CurveValidator.h"
+#include "InterChangeCurve.h"
+#include "Instruments/IRS.h"
+#include "Instruments/Deposit.h"
+#include "Instruments/FRA.h"
+#include "Instruments/OISSwap.h"
+#include "Market/Quotes/OISQuote.h"
+#include "Market/Quotes/FRAQuote.h"
+#include "Market/Quotes/DepositQuote.h"
+#include "Market/Quotes/IRSQuote.h"
+#include "Market/Helpers/OISHelper.h"
+#include "InterestRateIndexes/Euribor3M.h"
+#include "InterestRateIndexes/ESTR.h"
+#include "InterestRateIndexes/OvernightIndex.h"
+#include "Core/TARGETCalendar.h"
+#include "Core/Schedule.h"
+#include "Math/RootFinder.h"
+#include <cmath>
+#include <memory>
+#include <algorithm>
+#include <stdexcept>
+
+namespace Quant 
+{
+	std::vector<CurveReconstructingResult> CurveValidator::validateRateCurve(
+		const Curve& discountFactorCurve)
+	{
+		Curve rateCurve=InterChangeCurve::discountToRateCurve(discountFactorCurve);
+		Curve discountCurve = InterChangeCurve::rateToDiscountCurve(rateCurve);
+
+		std::vector<CurveReconstructingResult> results;
+		const std::string curveName = "validateRateCurve";
+		constexpr double tolerance = 1e-6;
+		for (const auto& point: discountFactorCurve.curve())		{
+			
+			double originalDF= point.value;
+			if (originalDF <= 0.0)
+			{
+				throw std::invalid_argument(
+					"Discount factor must be positive");
+			}
+			double reconstructDF= discountCurve.valueAt(point.maturity);
+			double absoluResidual = originalDF - reconstructDF;// point.value - discountCurve.valueAt(point.maturity);
+			double relativeResidual = absoluResidual / originalDF;
+			bool absResidualTetResult = std::abs(absoluResidual)<= tolerance;
+			bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+			CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+			results.push_back(r);
+		}
+		
+		return results;
+		 
+	}
+
+	std::vector<RepricingResult>  CurveValidator::validateForwardCurve(
+		const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& forwardCurve, const Curve& discountCurve)
+	{
+		constexpr double tolerance = 1e-6;
+		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
+		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
+		DayCounter dayCountIndex;
+		std::shared_ptr<IBORIndex> euribor_3M = std::make_shared<Euribor3M>(dayCountIndex, conventionIndex);
+		std::shared_ptr<OvernightIndex> ester = std::make_shared<ESTR>(dayCountIndex, conventionIndex);
+		std::vector<RepricingResult> results;
+		results.reserve(quotes.size());
+		
+		for (const auto& quote : quotes)
+		{
+			switch (quote->quoteType())
+			{
+			case QuoteType::Deposit: // Calcul de la quote modèle Deposit
+			{
+				const auto* depositQuote = dynamic_cast<const DepositQuote*>(quote.get());
+				if (!depositQuote)
+				{
+					throw std::invalid_argument("The quote cannot be cast to DepositQuote");
+				}
+				double df1 = forwardCurve.findPoint(depositQuote->quoteStartDate()).value;
+				double df2 = forwardCurve.findPoint(depositQuote->quoteMaturity()).value;
+				double alpha = depositQuote->yearFraction();
+
+				double marketQuote = depositQuote->mid();
+				if (!std::isfinite(marketQuote))
+				{
+					throw std::invalid_argument(
+						"Market quote is not finite");
+				}
+				const double denominator =
+					std::max(std::abs(marketQuote), 1e-8);
+				double modelQuote = (df1 / df2 - 1) / alpha;
+				double absoluResidual = marketQuote - modelQuote;
+				double relativeResidual = absoluResidual / denominator;
+				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+				RepricingResult r{ QuoteType::Deposit,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				results.push_back(r);
+				break;
+			}
+
+			case QuoteType::FRA: // Calcul de la quote modèle Forward
+			{
+				const auto* fRAQuote = dynamic_cast<const FRAQuote*>(quote.get());
+				if (!fRAQuote)
+				{
+					throw std::invalid_argument("The quote cannot be cast to FRAQuote");
+				}
+				double df1 = forwardCurve.findPoint(fRAQuote->quoteStartDate()).value;
+				double df2 = forwardCurve.findPoint(fRAQuote->quoteMaturity()).value;
+				double alpha = fRAQuote->yearFraction();
+
+
+				double marketQuote = fRAQuote->mid();
+				if (!std::isfinite(marketQuote))
+				{
+					throw std::invalid_argument(
+						"Market quote is not finite");
+				}
+				const double denominator =
+					std::max(std::abs(marketQuote), 1e-8);
+				double modelQuote = (df1 / df2 - 1) / alpha;
+				double absoluResidual = marketQuote - modelQuote;
+				double relativeResidual = absoluResidual / denominator;
+				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+				RepricingResult r{ QuoteType::FRA,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				results.push_back(r);
+
+				break;
+
+			}
+			case QuoteType::Swap: // Calcul de la quote modèle IRS
+			{
+				const auto* iRSQuote = dynamic_cast<const IRSQuote*>(quote.get());
+				if (!iRSQuote)
+				{
+					throw std::invalid_argument("The quote cannot be cast to IRSQuote");
+				}
+
+				Schedule scheduleFixed{ iRSQuote->quoteStartDate(),iRSQuote->quoteMaturity(),iRSQuote->fixedAccrualFrequency(),*calendar,iRSQuote->businessDayConvention(),DateGenerationRule::Forward };
+				Schedule scheduleFloating{ iRSQuote->quoteStartDate(),iRSQuote->quoteMaturity(),iRSQuote->floatingAccrualFrequency(),*calendar,iRSQuote->businessDayConvention(),DateGenerationRule::Forward };
+				FloatingLeg floatingLeg{ scheduleFloating ,dayCountIndex ,conventionIndex,euribor_3M };
+
+				auto function = [&](double rate)
+					{
+						IRS IRS(FixedLeg{ scheduleFixed ,rate,discountCurve.dayCounter() ,discountCurve.convention() }, floatingLeg, 1.0, forwardCurve, discountCurve);
+
+
+						return IRS.npv();
+					};
+				double lowerBound = 0.01;
+				double upperBound = 0.10;
+				const double fLower = function(lowerBound);
+				const double fUpper = function(upperBound);
+
+				if (fLower * fUpper > 0.0)
+				{
+					throw std::runtime_error(
+						"IRS par rate is not bracketed");
+				}
+
+				double root = RootFinder::bisection(function, lowerBound, upperBound, 1.e-12, 1000);
+
+				double marketQuote = iRSQuote->mid();
+				if (!std::isfinite(marketQuote))
+				{
+					throw std::invalid_argument(
+						"Market quote is not finite");
+				}
+				const double denominator =
+					std::max(std::abs(marketQuote), 1e-8);
+				double modelQuote = root;
+				double absoluResidual = marketQuote - modelQuote;
+				double relativeResidual = absoluResidual / denominator;
+				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+				RepricingResult r{ QuoteType::Swap,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				results.push_back(r);
+				break;
+			}
+			}
+		}
+		return results;
+	}
+	 
+	//std::vector<RepricingResult>  CurveValidator::validateOISCurve(
+		//const std::vector<std::shared_ptr< const MarketQuote>>& quotes,const Curve& discountCurve)
+		std::vector<RepricingResult>  CurveValidator::validateOISCurve(
+			const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& discountCurve)
+	 {
+		constexpr double tolerance = 1e-6;
+		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
+		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
+		DayCounter dayCountIndex;
+		std::shared_ptr<OvernightIndex> ester = std::make_shared<ESTR>(dayCountIndex, conventionIndex);
+		std::vector<RepricingResult> results;
+
+		results.reserve(quotes.size());
+		for (const auto& quote : quotes)
+
+		{
+			if (quote->quoteType() == QuoteType::OIS)
+			{
+				const auto* oISQuote = dynamic_cast<const OISQuote*>(quote.get());
+				if (!oISQuote)
+				{
+					throw std::invalid_argument("The quote cannot be cast to OISQuote");
+				}
+				Period fixedTenor{ 1,UnitPeriod::Y };
+				Period floatingTenor{ 3,UnitPeriod::M };
+				Schedule scheduleFixed{ oISQuote->quoteStartDate(),oISQuote->quoteMaturity(),oISQuote->fixedAccrualFrequency(),*calendar,oISQuote->businessDayConvention(),DateGenerationRule::Forward};
+				Schedule scheduleFloating{ oISQuote->quoteStartDate(),oISQuote->quoteMaturity(),oISQuote->floatingPaymentFrequency(),*calendar,oISQuote->businessDayConvention(),DateGenerationRule::Forward};
+				OvernightLeg overnightLeg{ scheduleFloating,dayCountIndex,conventionIndex,ester };
+
+				auto function = [&](double rate)
+					{
+						OISSwap oIS(FixedLeg{ scheduleFixed,rate,discountCurve.dayCounter() ,discountCurve.convention() }, overnightLeg, 1.0, discountCurve);
+
+
+						return oIS.npv();
+					};
+				double lowerBound = 0.01;
+				double upperBound = 0.10;
+				const double fLower = function(lowerBound);
+				const double fUpper = function(upperBound);
+
+				if (fLower * fUpper > 0.0)
+				{
+					throw std::runtime_error(
+						"OIS par rate is not bracketed");
+				}
+
+				double root = RootFinder::bisection(function, lowerBound, upperBound, 1.e-12, 1000);
+
+				double marketQuote = oISQuote->mid();
+				if (!std::isfinite(marketQuote))
+				{
+					throw std::invalid_argument(
+						"Market quote is not finite");
+				}
+				const double denominator =
+					std::max(std::abs(marketQuote), 1e-8);
+				double modelQuote = root;
+				double absoluResidual = marketQuote - modelQuote;
+				double relativeResidual = absoluResidual / denominator;
+				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+				RepricingResult r{ QuoteType::OIS,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				results.push_back(r);
+
+			}
+			else
+			{
+				throw std::invalid_argument("Only OIS instrument are required for OIS Curve validation");
+			}
+		}
+					
+		return results;
+	 }
+	
+
+}

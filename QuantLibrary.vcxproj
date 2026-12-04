@@ -135,7 +135,9 @@
     <ClCompile Include="Core\TARGETCalendar.cpp" />
     <ClCompile Include="Core\Period.cpp" />
     <ClCompile Include="Curves\Curve.cpp" />
+    <ClCompile Include="Curves\CurveValidator.cpp" />
     <ClCompile Include="Curves\IBORBoostrapper.cpp" />
+    <ClCompile Include="Curves\InterChangeCurve.cpp" />
     <ClCompile Include="Curves\Interpolation.cpp" />
     <ClCompile Include="Curves\OISBootstrapper.cpp" />
     <ClCompile Include="Instruments\Deposit.cpp" />
@@ -156,7 +158,6 @@
     <ClCompile Include="Market\Helpers\IRSHelper.cpp" />
     <ClCompile Include="Market\Helpers\OISHelper.cpp" />
     <ClCompile Include="Market\MarketData.cpp" />
-    <ClCompile Include="Curves\ZCCurve.cpp" />
     <ClCompile Include="Math\RootFinder.cpp" />
     <ClCompile Include="Models\BlackScholesModel.cpp" />
     <ClCompile Include="Models\HullWhiteModel.cpp" />
@@ -175,6 +176,7 @@
     <ClInclude Include="Core\DayCounter.h" />
     <ClInclude Include="Core\FixedHoliday.h" />
     <ClInclude Include="Core\FranceCalendar.h" />
+    <ClInclude Include="Curves\CurveValidator.h" />
     <ClInclude Include="Curves\Grid.h" />
     <ClInclude Include="Core\Period.h" />
     <ClInclude Include="Core\RandomGenerator.h" />
@@ -182,6 +184,7 @@
     <ClInclude Include="Core\Weekdays.h" />
     <ClInclude Include="Curves\Curve.h" />
     <ClInclude Include="Curves\IBORBoostrapper.h" />
+    <ClInclude Include="Curves\InterChangeCurve.h" />
     <ClInclude Include="Curves\Interpolation.h" />
     <ClInclude Include="Curves\OISBootstrapper.h" />
     <ClInclude Include="Instruments\CashFlow.h" />
@@ -208,7 +211,6 @@
     <ClInclude Include="Market\Quotes\MarketQuote.h" />
     <ClInclude Include="Market\Quotes\OISQuote.h" />
     <ClInclude Include="Market\Quotes\IRSQuote.h" />
-    <ClInclude Include="Curves\ZCCurve.h" />
     <ClInclude Include="Math\RootFinder.h" />
     <ClInclude Include="Methods\AnalyticMethod.h" />
     <ClInclude Include="Methods\BlackScholesAnalytic.h" />

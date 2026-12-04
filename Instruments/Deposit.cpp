@@ -98,8 +98,8 @@ namespace Quant
 		
 		const double alpha = yearFraction();
 
-		const double startDF = discountCurve_.discountFactor(adjustedStartDate());
-		const double endDF = discountCurve_.discountFactor(adjustedMaturityDate());
+		const double startDF = discountCurve_.valueAt(adjustedStartDate());
+		const double endDF = discountCurve_.valueAt(adjustedMaturityDate());
 
 		const double cashFlow = nominal() * (1.0 + marketRate_ * alpha);
 

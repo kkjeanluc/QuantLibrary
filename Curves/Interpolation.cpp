@@ -69,6 +69,68 @@ namespace Quant
 
         return Curve(interpolatedPoints,curve.referenceDate(), curve.dayCounter(), curve.convention());
     }
+    double Interpolation::linear(const Curve& curve, double time)
+    {
+        if (curve.size() == 0)
+        {
+            throw std::invalid_argument(
+                "Cannot interpolate an empty curve");
+        }
+
+        const auto& points = curve.curve();
+
+        if (time < points.front().time)
+        {
+            throw std::out_of_range(
+                "Cannot extrapolate below the first curve point");
+        }
+
+        // Maturité déjà présente : on retourne directement sa valeur.
+        if (curve.findMaturity(time))
+        {
+            return curve.findPoint(time).value;
+        }
+
+        // Extrapolation après le dernier point.
+        if (time > points.back().time)
+        {
+            return extrapolateFlat(curve, time);// taux constant au dernier point
+        }
+
+        // Interpolation entre les deux points encadrants.
+        const CurvePoint prev = curve.prevPoint(time);
+        const CurvePoint next = curve.nextPoint(time);
+
+        if (next.time <= prev.time)
+        {
+            throw std::invalid_argument(
+                "Curve maturities must be strictly increasing");
+        }
+
+        const double weight =
+            (time - prev.time) / (next.time - prev.time);
+
+        return prev.value + weight * (next.value - prev.value);
+
+    }
+    double Interpolation::linear(const Curve& curve, const Date& date)
+    {
+        if (curve.findMaturity(date)) {
+            return curve.findPoint(date).value;
+        }
+
+
+
+        const double time = curve.dayCounter().yearFraction(curve.referenceDate(), date, curve.convention());
+
+        if (!std::isfinite(time))
+        {
+            throw std::invalid_argument(
+                "Interpolation time must be finite."
+            );
+        }
+        return linear(curve, time);
+    }
     Curve Interpolation::logLinear(const Curve& curve, const CurveGrid& curveGrid)
     {
         if (curve.size() == 0)
@@ -155,7 +217,24 @@ namespace Quant
 
         return Curve(interpolatedPoints, curve.referenceDate(), curve.dayCounter(),curve.convention());
     }
+    double Interpolation::logLinear(const Curve& curve, const Date& date)
+    {
+        if (curve.findMaturity(date)) {
+            return curve.findPoint(date).value;
+        }
 
+    
+
+        const double time = curve.dayCounter().yearFraction(curve.referenceDate(), date, curve.convention());
+
+        if (!std::isfinite(time))
+        {
+            throw std::invalid_argument(
+                "Interpolation time must be finite."
+            );
+        }
+            return logLinear(curve, time);
+    }
     double Interpolation::logLinear(const Curve& curve, double time)
     {
         if (curve.size() == 0)
@@ -208,24 +287,7 @@ namespace Quant
             + weight * (std::log(next.value) - std::log(prev.value))
         );
     }
-    double Interpolation::logLinear(const Curve& curve, const Date& date)
-    {
-        if (curve.findMaturity(date)) {
-            return curve.findPoint(date).value;
-        }
 
-    
-
-        const double time = curve.dayCounter().yearFraction(curve.referenceDate(), date, curve.convention());
-
-        if (!std::isfinite(time))
-        {
-            throw std::invalid_argument(
-                "Interpolation time must be finite."
-            );
-        }
-            return logLinear(curve, time);
-    }
     double Interpolation::extrapolateFlat(const Curve& curve,double time)
     {
         const auto& points = curve.curve();
@@ -236,7 +298,7 @@ namespace Quant
                 "Cannot extrapolate an empty curve");
         }
 
-        return points.back().value;
+        return points.back().value;// taux extrapolé constant
     }
     double Interpolation::extrapolateLogLinear(const Curve& curve,double time)
     {
@@ -269,6 +331,9 @@ namespace Quant
 
         return last.value * std::exp(-forward * (time - last.time));
     }
+   
+
+
     
     double Interpolation::periodConversion(const Period& period,const Date& referenceDate, const DayCounter& dayCounter, DayCounter::DayCountConvention convention)
     {

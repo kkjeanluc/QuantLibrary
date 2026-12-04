@@ -1,6 +1,6 @@
 #pragma once
 #include "Market/MarketData.h"
-#include "Curves/ZCCurve.h"
+#include "Curves/Curve.h"
 #include "Payoffs/Payoff.h"
 #include "Products/Option.h"
 #include "Core/DayCounter.h"
@@ -12,7 +12,7 @@ namespace Quant
 		
 		virtual double price(const Option& option,
 			const MarketData& marketData,
-			const ZCCurve& yieldCure,
+			const Curve& yieldCure,
 			const DayCounter& dayCounter) const =0;
 
 

@@ -5,7 +5,7 @@ namespace Quant
 {
 	double BlackScholesModel::price(const Option& option,
 		const MarketData& marketData,
-		const ZCCurve& yieldCure,
+		const Curve& yieldCure,
 		const DayCounter& dayCounter) const
 	{
 		double K=option.optionPayoff().strike();
