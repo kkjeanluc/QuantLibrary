@@ -4,4 +4,5 @@
 namespace Quant
 {
 	using CurveGrid = Grid<Period>;
+	
 }

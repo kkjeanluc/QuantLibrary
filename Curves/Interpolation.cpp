@@ -12,8 +12,7 @@ namespace Quant
                 "Cannot interpolate an empty curve");
         }
 
-        std::vector<CurvePoint> interpolatedPoints;
-        const auto& points = curve.curve();
+        std::vector<CurvePoint> interpolatedPoints= curve.curve();
 
         for (std::size_t i = 0; i < curveGrid.size(); ++i)
         {
@@ -23,15 +22,21 @@ namespace Quant
                 curve.referenceDate(),curve.dayCounter(),
                 curve.convention());
 
-            // Extrapolation interdite sous la premiere maturite
-            if (time < points.front().time)
+            // Maturite deja presente dans la courbe
+            if (curve.findMaturity(time))
+            {
+               // interpolatedPoints.push_back(curve.findPoint(time));
+                continue;
+            }
+            // Extrapolation interdite sous la premiere maturité
+            if (time < interpolatedPoints.front().time)
             {
                 throw std::out_of_range(
                     "Cannot extrapolate below the first curve point");
             }
 
             // Extrapolation constante au-dessus de la derniere maturite
-            if (time > points.back().time)
+            if (time > interpolatedPoints.back().time)
             {
                 const Date maturity =
                     curve.referenceDate().addPeriod(period);
@@ -40,13 +45,6 @@ namespace Quant
                     time,
                     extrapolateFlat(curve, time));
                 interpolatedPoints.push_back(point);
-                continue;
-            }
-
-            // Maturite deja presente dans la courbe
-            if (curve.findMaturity(time))
-            {
-                interpolatedPoints.push_back(curve.findPoint(time));
                 continue;
             }
 
@@ -139,26 +137,34 @@ namespace Quant
                 "Cannot interpolate an empty curve");
         }
 
-        std::vector<CurvePoint> interpolatedPoints;
-        const auto& points = curve.curve();
+        std::vector<CurvePoint> interpolatedPoints=curve.curve();
 
         for (std::size_t i = 0; i < curveGrid.size(); ++i)
         {
+
+
             const Period& period = curveGrid[i];
             const double time = periodConversion(
                 period,
                 curve.referenceDate(),curve.dayCounter(),
                 curve.convention());
 
-            // Extrapolation interdite sous la premiere maturite
-            if (time < points.front().time)
+            // Maturity already present in the curve
+            if (curve.findMaturity(time))
+            {
+                //interpolatedPoints.push_back(curve.findPoint(time));
+                continue;
+            }
+
+            // Extrapolation interdite sous la premiere maturité
+            if (time < interpolatedPoints.front().time)
             {
                 throw std::out_of_range(
                     "Cannot extrapolate below the first curve point");
             }
 
             // Extrapolation a taux forward constant
-            if (time > points.back().time)
+            if (time > interpolatedPoints.back().time)
             {
 
                 const Date maturity = curve.referenceDate().addPeriod(period);
@@ -171,12 +177,7 @@ namespace Quant
                 continue;
             }
 
-            // Maturity already present in the curve
-            if (curve.findMaturity(time))
-            {
-                interpolatedPoints.push_back(curve.findPoint(time));
-                continue;
-            }
+  
 
             // Interpolation between the two boundary points
             const CurvePoint prev = curve.prevPoint(time);
