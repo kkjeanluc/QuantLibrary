@@ -23,7 +23,7 @@ The main objectives of QuantLibrary are:
 
 ### Interest Rate Curves
 
-- €STR OIS curve construction and bootstrap.
+- ï¿½STR OIS curve construction and bootstrap.
 - Euribor 3M forward curve construction.
 - Market instruments including deposits, FRAs and interest rate swaps.
 - Curve interpolation and maturity grid generation.
@@ -37,6 +37,8 @@ The main objectives of QuantLibrary are:
 - Separation between forward curve and discount curve in IRS valuation.
 
 ### Software Architecture
+
+![QuantLibrary Architecture](Docs/Images/quantlibrary-architecture.webp)
 
 The library is designed around modular components:
 
