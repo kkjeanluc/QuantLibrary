@@ -19,9 +19,10 @@ namespace Quant
         double npv() const;
         double fixedLegNPV() const;
         double floatingLegNPV() const;
-        double fixedLegNPV(const Curve& curve) const;
-        double floatingLegNPV(const Curve& curve) const;
-        double npv(const Curve& curve) const;
+        double fixedLegNPV(const Curve& discountCurve) const;
+        double floatingLegNPV(const Curve& forwardCurve, const Curve& discountCurve) const;
+        double npv(const Curve& forwardCurve,const Curve& discountCurve
+        ) const;
     private:
         FixedLeg fixedLeg_;
         FloatingLeg floatingLeg_;

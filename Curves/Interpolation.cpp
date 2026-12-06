@@ -222,8 +222,7 @@ namespace Quant
         if (curve.findMaturity(date)) {
             return curve.findPoint(date).value;
         }
-
-    
+           
 
         const double time = curve.dayCounter().yearFraction(curve.referenceDate(), date, curve.convention());
 

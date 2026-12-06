@@ -83,7 +83,8 @@ namespace Quant
 				return oISwap.npv(trialCurve);
 			};
 
-		double  discountFactor = RootFinder::bisection(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
+		//double  discountFactor = RootFinder::bisectionParam(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
+		double  discountFactor = RootFinder::bisectionFunction(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
 
 		return CurvePoint{ maturity,time, discountFactor };
 

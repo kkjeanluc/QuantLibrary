@@ -234,7 +234,7 @@ namespace QuantLibraryTests
 				IRS IRS(FixedLeg{ scheduleFixed ,rate,dayCounter ,conventionFixed }, floatingLeg, 10000000.0, forwardCurve, discountCurve);
 				return IRS.npv();
 			};
-			double root = RootFinder::bisection(function,0.01,0.1,1.e-12,1000);
+			double root = RootFinder::bisectionFunction(function,0.01,0.1,1.e-12,1000);
 		
 			IRS IRS{ FixedLeg { scheduleFixed ,root,dayCounter ,conventionFixed },floatingLeg ,10000000.0,forwardCurve,discountCurve };
 

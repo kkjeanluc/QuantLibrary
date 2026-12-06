@@ -79,7 +79,7 @@ namespace Quant
 
     }
 
-    double IRS::fixedLegNPV(const Curve& curve) const
+    double IRS::fixedLegNPV(const Curve& discountCurve) const
     {
         //  Valorisation de la jambe fixe
         const auto fixedCashFlows = fixedLeg_.coupons(nominal_);
@@ -89,7 +89,7 @@ namespace Quant
         for (const auto& cashFlow : fixedCashFlows)
         {
             const double df = Interpolation::logLinear(
-                curve,
+                discountCurve,
                 cashFlow.paymentDate
             );
 
@@ -100,12 +100,12 @@ namespace Quant
     }
 
 
-    double IRS::floatingLegNPV(const Curve& curve) const
+    double IRS::floatingLegNPV(const Curve& forwardCurve, const Curve& discountCurve) const
     {
-        // 2. Valorisation de la jambe overnight
+        // 2. Valorisation de la jambe flottante
         const auto& dates = floatingLeg_.schedule().adjustedDates();
 
-        double pvOvernight = 0.0;
+        double pvFloatLeg = 0.0;
 
         for (std::size_t i = 0; i + 1 < dates.size(); ++i)
         {
@@ -113,10 +113,10 @@ namespace Quant
             const auto periods = floatingLeg_.projectFloatingRate(
                 dates[i],
                 dates[i + 1],
-                curve
+                forwardCurve
             );
 
-            // Calcul du coupon overnight composé
+            // Calcul du coupon  composé
             const auto cashFlow = floatingLeg_.coupon(
                 nominal_,
                 dates[i],
@@ -128,21 +128,21 @@ namespace Quant
 
             // Actualisation du coupon
             const double df = Interpolation::logLinear(
-                curve,
+                discountCurve,
                 cashFlow.paymentDate
             );
 
-            pvOvernight += cashFlow.couponAmount * df;
+            pvFloatLeg += cashFlow.couponAmount * df;
         }
-        return pvOvernight;
+        return pvFloatLeg;
     }
 
 
 
-    double IRS::npv(const Curve& curve) const
+    double IRS::npv(const Curve& forwardCurve, const Curve& discountCurve) const
     {
         //NPV du swap : réception fixe - paiement overnight
-        return fixedLegNPV(curve) - floatingLegNPV(curve);
+        return fixedLegNPV(discountCurve) - floatingLegNPV(forwardCurve,discountCurve);
 
     }
 

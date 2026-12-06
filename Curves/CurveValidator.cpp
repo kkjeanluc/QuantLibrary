@@ -19,6 +19,7 @@
 #include <memory>
 #include <algorithm>
 #include <stdexcept>
+#include <iostream>
 
 namespace Quant 
 {
@@ -31,14 +32,28 @@ namespace Quant
 		std::vector<CurveReconstructingResult> results;
 		const std::string curveName = "validateRateCurve";
 		constexpr double tolerance = 1e-6;
+
 		for (const auto& point: discountFactorCurve.curve())		{
 			
 			double originalDF= point.value;
+			
 			if (originalDF <= 0.0)
 			{
 				throw std::invalid_argument(
 					"Discount factor must be positive");
 			}
+			if (point.time==0.0) // traitement du point d'origine
+			{
+				double reconstructDF = point.value;
+				double absoluResidual = originalDF - reconstructDF;
+				double relativeResidual = absoluResidual / originalDF;
+				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
+				CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				results.push_back(r);
+			}
+			else
+			{
 			double reconstructDF= discountCurve.valueAt(point.maturity);
 			double absoluResidual = originalDF - reconstructDF;// point.value - discountCurve.valueAt(point.maturity);
 			double relativeResidual = absoluResidual / originalDF;
@@ -46,6 +61,7 @@ namespace Quant
 			bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
 			CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
 			results.push_back(r);
+			}
 		}
 		
 		return results;
@@ -55,7 +71,7 @@ namespace Quant
 	std::vector<RepricingResult>  CurveValidator::validateForwardCurve(
 		const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& forwardCurve, const Curve& discountCurve)
 	{
-		constexpr double tolerance = 1e-6;
+		constexpr double tolerance = 1e-10;
 		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
 		DayCounter dayCountIndex;
@@ -75,11 +91,17 @@ namespace Quant
 				{
 					throw std::invalid_argument("The quote cannot be cast to DepositQuote");
 				}
-				double df1 = forwardCurve.findPoint(depositQuote->quoteStartDate()).value;
-				double df2 = forwardCurve.findPoint(depositQuote->quoteMaturity()).value;
-				double alpha = depositQuote->yearFraction();
+				Date startDate = calendar->adjust(depositQuote->quoteStartDate(), depositQuote->businessDayConvention());
+				Date maturityDate = calendar->adjust(depositQuote->quoteMaturity(), depositQuote->businessDayConvention());
 
-				double marketQuote = depositQuote->mid();
+				auto quoteAdj = *depositQuote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				double df1 = forwardCurve.valueAt(quoteAdj.quoteStartDate());
+				double df2 = forwardCurve.valueAt(quoteAdj.quoteMaturity());
+				double alpha = quoteAdj.yearFraction();
+				
+				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
 				{
 					throw std::invalid_argument(
@@ -102,14 +124,19 @@ namespace Quant
 				const auto* fRAQuote = dynamic_cast<const FRAQuote*>(quote.get());
 				if (!fRAQuote)
 				{
-					throw std::invalid_argument("The quote cannot be cast to FRAQuote");
-				}
-				double df1 = forwardCurve.findPoint(fRAQuote->quoteStartDate()).value;
-				double df2 = forwardCurve.findPoint(fRAQuote->quoteMaturity()).value;
-				double alpha = fRAQuote->yearFraction();
+					throw std::invalid_argument("The quote cannot be cast to FRAQuote");	}
 
+				Date startDate = calendar->adjust(fRAQuote->quoteStartDate(), fRAQuote->businessDayConvention());
+				Date maturityDate = calendar->adjust(fRAQuote->quoteMaturity(), fRAQuote->businessDayConvention());
 
-				double marketQuote = fRAQuote->mid();
+				auto quoteAdj = *fRAQuote;
+				quoteAdj.setDates(startDate, maturityDate);				
+
+				double df1 = forwardCurve.findPoint(quoteAdj.quoteStartDate()).value;
+				double df2 = forwardCurve.findPoint(quoteAdj.quoteMaturity()).value;
+				double alpha = quoteAdj.yearFraction();
+
+				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
 				{
 					throw std::invalid_argument(
@@ -135,14 +162,19 @@ namespace Quant
 				{
 					throw std::invalid_argument("The quote cannot be cast to IRSQuote");
 				}
+				Date startDate = calendar->adjust(iRSQuote->quoteStartDate(), iRSQuote->businessDayConvention());
+				Date maturityDate = calendar->adjust(iRSQuote->quoteMaturity(), iRSQuote->businessDayConvention());
 
-				Schedule scheduleFixed{ iRSQuote->quoteStartDate(),iRSQuote->quoteMaturity(),iRSQuote->fixedAccrualFrequency(),*calendar,iRSQuote->businessDayConvention(),DateGenerationRule::Forward };
-				Schedule scheduleFloating{ iRSQuote->quoteStartDate(),iRSQuote->quoteMaturity(),iRSQuote->floatingAccrualFrequency(),*calendar,iRSQuote->businessDayConvention(),DateGenerationRule::Forward };
+				auto quoteAdj = *iRSQuote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				Schedule scheduleFixed{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.fixedAccrualFrequency(),*calendar,quoteAdj.businessDayConvention()};
+				Schedule scheduleFloating{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.floatingAccrualFrequency(),*calendar,quoteAdj.businessDayConvention()};
 				FloatingLeg floatingLeg{ scheduleFloating ,dayCountIndex ,conventionIndex,euribor_3M };
 
 				auto function = [&](double rate)
 					{
-						IRS IRS(FixedLeg{ scheduleFixed ,rate,discountCurve.dayCounter() ,discountCurve.convention() }, floatingLeg, 1.0, forwardCurve, discountCurve);
+						IRS IRS(FixedLeg{ scheduleFixed ,rate,quoteAdj.fixedLegDayCounter() ,quoteAdj.fixedConvention() }, floatingLeg, 1.0, forwardCurve, discountCurve);
 
 
 						return IRS.npv();
@@ -158,9 +190,9 @@ namespace Quant
 						"IRS par rate is not bracketed");
 				}
 
-				double root = RootFinder::bisection(function, lowerBound, upperBound, 1.e-12, 1000);
+				double root = RootFinder::bisectionParam(function, lowerBound, upperBound, 1.e-12, 10000);
 
-				double marketQuote = iRSQuote->mid();
+				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
 				{
 					throw std::invalid_argument(
@@ -187,7 +219,7 @@ namespace Quant
 		std::vector<RepricingResult>  CurveValidator::validateOISCurve(
 			const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& discountCurve)
 	 {
-		constexpr double tolerance = 1e-6;
+		constexpr double tolerance = 1e-10;
 		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
 		DayCounter dayCountIndex;
@@ -207,14 +239,20 @@ namespace Quant
 				}
 				Period fixedTenor{ 1,UnitPeriod::Y };
 				Period floatingTenor{ 3,UnitPeriod::M };
-				Schedule scheduleFixed{ oISQuote->quoteStartDate(),oISQuote->quoteMaturity(),oISQuote->fixedAccrualFrequency(),*calendar,oISQuote->businessDayConvention(),DateGenerationRule::Forward};
-				Schedule scheduleFloating{ oISQuote->quoteStartDate(),oISQuote->quoteMaturity(),oISQuote->floatingPaymentFrequency(),*calendar,oISQuote->businessDayConvention(),DateGenerationRule::Forward};
+
+				Date startDate = calendar->adjust(oISQuote->quoteStartDate(), oISQuote->businessDayConvention());
+				Date maturityDate = calendar->adjust(oISQuote->quoteMaturity(), oISQuote->businessDayConvention());
+
+				auto quoteAdj = *oISQuote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				Schedule scheduleFixed{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.fixedAccrualFrequency(),*calendar,quoteAdj.businessDayConvention()};
+				Schedule scheduleFloating{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.floatingPaymentFrequency(),*calendar,quoteAdj.businessDayConvention()};
 				OvernightLeg overnightLeg{ scheduleFloating,dayCountIndex,conventionIndex,ester };
 
 				auto function = [&](double rate)
 					{
-						OISSwap oIS(FixedLeg{ scheduleFixed,rate,discountCurve.dayCounter() ,discountCurve.convention() }, overnightLeg, 1.0, discountCurve);
-
+						OISSwap oIS(FixedLeg{ scheduleFixed,rate,quoteAdj.fixedLegDayCounter() ,quoteAdj.fixedConvention() }, overnightLeg, 1.0, discountCurve);
 
 						return oIS.npv();
 					};
@@ -229,9 +267,9 @@ namespace Quant
 						"OIS par rate is not bracketed");
 				}
 
-				double root = RootFinder::bisection(function, lowerBound, upperBound, 1.e-12, 1000);
+				double root = RootFinder::bisectionFunction(function, lowerBound, upperBound, 1.e-15, 10000);
 
-				double marketQuote = oISQuote->mid();
+				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
 				{
 					throw std::invalid_argument(

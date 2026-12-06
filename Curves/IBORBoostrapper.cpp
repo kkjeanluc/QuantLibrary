@@ -9,6 +9,7 @@
 #include "Core/TARGETCalendar.h"
 #include "Core/Calendar.h"
 #include <algorithm>
+#include <iostream>
 namespace Quant
 {
 
@@ -44,6 +45,8 @@ namespace Quant
 			for (std::size_t i = 0; i < marketQuotes.size(); i++)
 			{
 				const auto& marketQuote = marketQuotes[i];
+
+
 			
 				if (i == 0 && marketQuote->quoteStartDate() != referenceDate_)
 				{
@@ -53,11 +56,19 @@ namespace Quant
 
 			switch (marketQuote->quoteType())
 			{
+
 			case QuoteType::Deposit: {
+
 				auto quote = std::dynamic_pointer_cast<const DepositQuote>(marketQuote);
 				if (!quote)
 					throw std::invalid_argument("Invalid DepositQuote type.");
-				DepositRateHelper helper{ *quote,curve };
+				Date startDate = calendar.adjust(quote->quoteStartDate(), quote->businessDayConvention());
+				Date maturityDate = calendar.adjust(quote->quoteMaturity(), quote->businessDayConvention());
+
+				auto quoteAdj = *quote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				DepositRateHelper helper{quoteAdj,curve };
 				curve.addPoint(helper.curvePoint());
 				
 				break;
@@ -67,7 +78,14 @@ namespace Quant
 				auto quote = std::dynamic_pointer_cast<const FRAQuote>(marketQuote);
 				if (!quote)
 					throw std::invalid_argument("Invalid FRA type.");
-				FRAHelper helper{ *quote,curve };
+
+				Date startDate = calendar.adjust(quote->quoteStartDate(), quote->businessDayConvention());
+				Date maturityDate = calendar.adjust(quote->quoteMaturity(), quote->businessDayConvention());
+
+				auto quoteAdj = *quote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				FRAHelper helper{ quoteAdj,curve };
 				curve.addPoint(helper.curvePoint());
 
 				break;
@@ -77,10 +95,24 @@ namespace Quant
 				if (!quote)
 					throw std::invalid_argument("Invalid Swap type.");
 
-				Schedule scheduleFixLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->fixedAccrualFrequency(),calendar,quote->businessDayConvention() };
-				Schedule scheduleFloatLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->floatingPaymentFrequency(),calendar,quote->businessDayConvention() };
-				IRSHelper helper{ *quote,curve,discountCurve_,scheduleFixLeg, scheduleFloatLeg };
+				Date startDate = calendar.adjust(quote->quoteStartDate(), quote->businessDayConvention());
+				Date maturityDate = calendar.adjust(quote->quoteMaturity(), quote->businessDayConvention());
+
+				auto quoteAdj = *quote;
+				quoteAdj.setDates(startDate, maturityDate);
+
+				Schedule scheduleFixLeg{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.fixedAccrualFrequency(),calendar,quoteAdj.businessDayConvention() };
+				Schedule scheduleFloatLeg{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.floatingAccrualFrequency(),calendar,quoteAdj.businessDayConvention() };
+				
+				
+				
+				IRSHelper helper{ quoteAdj,curve,discountCurve_,scheduleFixLeg, scheduleFloatLeg };
 				curve.addPoint(helper.curvePoint());
+
+
+
+				//return CurvePoint{ maturity, time, discountFactor };
+
 			
 				break;
 			}

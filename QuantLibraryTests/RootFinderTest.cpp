@@ -30,7 +30,7 @@ namespace QuantLibraryTests
             auto function = [&](double x) {
                 return x * x - 2.0;
                 };
-           double root= RootFinder::bisection(function, -1.0, 2.0);
+           double root= RootFinder::bisectionParam(function, -1.0, 2.0);
            Assert::AreEqual(std::sqrt(2.0), root, 1e-10);
         }
     };

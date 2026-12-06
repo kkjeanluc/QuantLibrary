@@ -7,6 +7,7 @@
 #include "Instruments/IRS.h"
 #include "Math/RootFinder.h"
 #include <cmath>
+#include <iostream>
 namespace Quant 
 {
     IRSHelper::IRSHelper(
@@ -79,17 +80,31 @@ namespace Quant
         //function to be evaluate
         auto objective = [&](double candidateDF)
             {
-
                 Curve trialCurve = forwardCurve_;
 
                 trialCurve.addPoint(
                     CurvePoint{ maturity, time, candidateDF }
                 );
 
-                return iRS.npv(trialCurve);
+                IRS trialIRS{
+                    fixedLeg,
+                    floatingLeg,
+                    1.0,
+                    trialCurve,
+                    discountCurve_
+                };
+
+                return trialIRS.npv();
             };
 
-        double  discountFactor = RootFinder::bisection(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
+        double  discountFactor = RootFinder::bisectionParam(objective, lowerBound_, upperBound_, tolerance_, maxIterations_);
+
+       // double calibrationResidual = objective(discountFactor);
+
+        //std::cout << "IRS maturity: " << maturity << '\n';
+        //std::cout << "Calibrated DF: " << discountFactor << '\n';
+        //std::cout << "Calibration NPV: " << calibrationResidual << '\n';
+
 
         return CurvePoint{ maturity,time, discountFactor };
 

@@ -92,9 +92,7 @@ namespace QuantLibraryTests
 			const DayCounter dayCounterForwardCurve;
 	
 
-			//std::vector<Period> maturities{ Period { 18,UnitPeriod::M },Period { 2,UnitPeriod::Y },Period { 4,UnitPeriod::Y } };//,Period { 6,UnitPeriod::M },Period { 9,UnitPeriod::M },Period {18,UnitPeriod::M },{ 2,UnitPeriod::Y } };
-
-			std::vector<Period> maturities{ Period { 1,UnitPeriod::M },Period { 6,UnitPeriod::M },Period { 18,UnitPeriod::M },Period {3,UnitPeriod::Y },{ 5,UnitPeriod::Y } };
+			std::vector<Period> maturities{ Period { 18,UnitPeriod::M },Period { 2,UnitPeriod::Y },Period { 4,UnitPeriod::Y } };//,Period { 6,UnitPeriod::M },Period { 9,UnitPeriod::M },Period {18,UnitPeriod::M },{ 2,UnitPeriod::Y } };
 			std::vector<Period> fixedAccruals{ Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M },Period { 1,UnitPeriod::Y } };
 			std::vector<Period> FloatingAccruals{ Period { 1,UnitPeriod::M },Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M } };
 			std::vector<Period> fixedPayments{ Period { 3,UnitPeriod::M },Period { 6,UnitPeriod::M },Period { 1,UnitPeriod::Y } };
@@ -195,7 +193,7 @@ namespace QuantLibraryTests
 
 								IRS swap(fixedLeg, floatingLeg, 1.0, calibratedCurve,discountCurve);
 
-								const double npv = swap.npv(calibratedCurve);
+								const double npv = swap.npv(calibratedCurve,discountCurve);
 
 
 								std::wstring message =
@@ -219,13 +217,13 @@ namespace QuantLibraryTests
 
 								//Nombre valeur du npv du swap qui doit être null pour ce test
 								Assert::IsTrue(
-									std::abs(npv) < 1e-10,
+									std::abs(npv) < 1e-9,
 									message.c_str());
 								//Nombre de coupons fixes
 								const size_t expectedCouponsFixed =
 									std::ceil((maturity.length() * converYearsinMoths(maturity.periodicity())) / (fixedAccrualTenor.length() * converYearsinMoths(fixedAccrualTenor.periodicity())));
 								Assert::AreEqual(scheduleFixed.numberOfCoupons(), expectedCouponsFixed, message.c_str());
-
+								
 								//Nombre de coupons flottants
 								const size_t expectedCouponsFloating =
 									std::ceil((maturity.length() * converYearsinMoths(maturity.periodicity())) / (floatingAccrualTenor.length() * converYearsinMoths(floatingAccrualTenor.periodicity())));

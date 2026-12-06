@@ -24,6 +24,7 @@ namespace Quant
 
 	Curve OISBootstrapper::curveBuilder() const
 	{
+		TARGETCalendar calendar;
 
 		std::vector<std::shared_ptr<const OISQuote>> oisQuotes;
 
@@ -47,19 +48,24 @@ namespace Quant
 			{
 				return a->quoteMaturity() < b->quoteMaturity();
 			});
-
+		
+		
 		std::vector<CurvePoint> points{ CurvePoint(referenceDate_, 0.0, 1.00000) };
-		Curve curve{ points,referenceDate_ , dayCounter_, convention_ };
+		Curve curve{ points,referenceDate_ , dayCounter_, convention_ };		
 
 		for (auto& quote : oisQuotes)
 		{
-			
-			TARGETCalendar calendar;
+		
+			Date startDate = calendar.adjust(quote->quoteStartDate(),quote->businessDayConvention());
+			Date maturityDate = calendar.adjust(quote->quoteMaturity(), quote->businessDayConvention());		
 
-			Schedule scheduleFixLeg{quote->quoteStartDate(),quote->quoteMaturity(),quote->fixedAccrualFrequency(),calendar,quote->businessDayConvention()};
-			Schedule scheduleFloatLeg{ quote->quoteStartDate(),quote->quoteMaturity(),quote->floatingPaymentFrequency(),calendar,quote->businessDayConvention()};
+			auto quoteAdj = *quote;
+			quoteAdj.setDates(startDate, maturityDate);
 
-			OISHelper helper{ *quote,curve,scheduleFixLeg, scheduleFloatLeg };		
+			Schedule scheduleFixLeg{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.fixedAccrualFrequency(),calendar,quoteAdj.businessDayConvention()};
+			Schedule scheduleFloatLeg{ quoteAdj.quoteStartDate(),quoteAdj.quoteMaturity(),quoteAdj.floatingPaymentFrequency(),calendar,quoteAdj.businessDayConvention()};
+
+			OISHelper helper{ quoteAdj,curve,scheduleFixLeg, scheduleFloatLeg };
 		
 
 			curve.addPoint(helper.curvePoint());

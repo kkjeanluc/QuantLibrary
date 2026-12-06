@@ -38,6 +38,13 @@ namespace Quant
 		double ask() const { return ask_; }
 		double mid() const { return (bid_+ask_)/2.0; }
 		BusinessDayConvention businessDayConvention() const { return businessDayConvention_; }
+
+		void setDates(const Date& startDate, const Date& maturityDate)
+		{
+			quoteStartDate_ = startDate;
+			quoteMaturity_ = maturityDate;
+		}
+
 	private:
 		Date quoteDate_;
 		Date quoteMaturity_;

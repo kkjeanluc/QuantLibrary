@@ -7,6 +7,7 @@
 #include "Core/DayCounter.h"
 #include "Core/BusinessDayConvention.h"
 #include "Core/TARGETCalendar.h"
+#include "Curves/Interpolation.h"
 #include <memory>
 #include <string>
 #include <stdexcept>
@@ -146,8 +147,8 @@ namespace QuantLibraryTests
         {
             using namespace Quant;
             Date referenceDate(1, 1, 2026);
-            Date startDate(1, 1, 2027);
-            Date maturityDate(31, 1, 2027);
+            Date startDate(31, 1, 2027);
+            Date maturityDate(28, 2, 2027);
 
             DayCounter dayCounter;
             DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
@@ -163,31 +164,63 @@ namespace QuantLibraryTests
 
             std::vector<CurvePoint> points =
             {
-                { Date(1, 1, 2027),1.0,0.98},
-                { Date(17, 10, 2028),2.0,0.95},
-                { Date(17, 10, 2029), 3.0,0.92},
-                { Date(17, 10, 2031),5.0,0.90},
-                { Date(17, 10, 2033),7.0,0.87},
-                { Date(17, 10, 2034), 8.0,0.83},
-                { Date(17, 10, 2036), 10.0,0.80},
-                { Date(17, 10, 2056), 30.0,0.60},
+                { Date(1, 1, 2026), 0.0, 1.00 },
+                { Date(1, 1, 2027), 1.0, 0.98 },
+                { Date(1, 1, 2028), 2.0, 0.95 }
             };
 
-            Date refDate(1, 1, 2027);
+            Date refDate(1, 1, 2026);
             
             Curve curve (points, refDate, dayCounter, convention);
 
-
             DepositRateHelper helper(deposit, curve);
-
             const double alpha =
                 static_cast<double>(maturityDate - startDate) / 360.0;
+            const double timeStart =
+                dayCounter.yearFraction(
+                    refDate,
+                    startDate,
+                    convention
+                );
+            const double weight =
+                (timeStart - 1.0) / (2.0 - 1.0);
+            const double dfStart =
+                0.98 * std::pow(0.95 / 0.98, weight);
 
-            const double expected = 1.0 / (1.0 + alpha*(0.02+0.03)/2.0 );
+            const double expected =
+                dfStart / (1.0 + alpha * (0.02 + 0.03) / 2.0);
 
             Assert::AreEqual(expected, helper.discountFactor(), 1e-12);
         }
 
+        TEST_METHOD(LogLinearInterpolation)
+        {
+            using namespace Quant;
 
+            Date referenceDate(1, 1, 2026);
+            DayCounter dayCounter;
+
+            const auto convention =
+                DayCounter::DayCountConvention::Actual360;
+
+            std::vector<CurvePoint> points =
+            {
+                { Date(1, 1, 2026), 0.0, 1.00 },
+                { Date(1, 1, 2027), 1.0, 0.98 },
+                { Date(1, 1, 2028), 2.0, 0.95 }
+            };
+
+            Curve curve(points, referenceDate, dayCounter, convention);
+
+            const double time = 1.5;
+
+            const double expected =
+                0.98 * std::pow(0.95 / 0.98, (time - 1.0) / (2.0 - 1.0));
+
+            const double actual =
+                Interpolation::logLinear(curve, time);
+
+            Assert::AreEqual(expected, actual, 1e-12);
+        }
     };
 }
