@@ -13,7 +13,7 @@ namespace Quant
 	public:
 		IRSQuote( const Date& quoteDate,  const Date& startDate, const Date& maturity, double bid, double ask,
 			const Period& fixedAccrualFrequency, const Period& floatingAccrualFrequency, std::shared_ptr<const IBORIndex> index, const DayCounter& fixedLegDayCounter, const DayCounter& floatingLegDayCounter,
-			DayCounter::DayCountConvention fixedConvention, DayCounter::DayCountConvention floatingConvention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency) :
+			DayCounter::DayCountConvention fixedConvention, DayCounter::DayCountConvention floatingConvention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency, const Period& maturityTenor):
 			MarketQuote(quoteDate, startDate, maturity,
 				QuoteType::Swap,
 				bid,
@@ -28,7 +28,8 @@ namespace Quant
 			fixedAccrualFrequency_(fixedAccrualFrequency),
 			floatingAccrualFrequency_(floatingAccrualFrequency),
 			fixedPaymentFrequency_(fixedPaymentFrequency),
-			floatingPaymentFrequency_(floatingPaymentFrequency)
+			floatingPaymentFrequency_(floatingPaymentFrequency),
+			maturityTenor_(maturityTenor)
 
 
 		{
@@ -44,6 +45,7 @@ namespace Quant
 		const DayCounter& floatingLegDayCounter() const { return floatingLegDayCounter_; }
 		const DayCounter::DayCountConvention fixedConvention() const { return fixedConvention_; }
 		const DayCounter::DayCountConvention floatingConvention() const { return floatingConvention_; }
+		const Period& maturityTenor() const { return maturityTenor_; }
 
 	private:
 		Period fixedAccrualFrequency_;
@@ -55,5 +57,6 @@ namespace Quant
 		DayCounter::DayCountConvention floatingConvention_;
 		DayCounter fixedLegDayCounter_;
 		DayCounter floatingLegDayCounter_;
+		Period maturityTenor_;
 	};
 }

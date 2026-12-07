@@ -114,7 +114,7 @@ namespace Quant
 				double relativeResidual = absoluResidual / denominator;
 				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
 				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::Deposit,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				RepricingResult r{ QuoteType::Deposit,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
 				results.push_back(r);
 				break;
 			}
@@ -149,7 +149,7 @@ namespace Quant
 				double relativeResidual = absoluResidual / denominator;
 				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
 				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::FRA,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				RepricingResult r{ QuoteType::FRA,quoteAdj.startTenor().periodToString(),quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
 				results.push_back(r);
 
 				break;
@@ -205,7 +205,7 @@ namespace Quant
 				double relativeResidual = absoluResidual / denominator;
 				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
 				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::Swap,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				RepricingResult r{ QuoteType::Swap,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
 				results.push_back(r);
 				break;
 			}
@@ -268,13 +268,14 @@ namespace Quant
 				}
 
 				double root = RootFinder::bisectionFunction(function, lowerBound, upperBound, 1.e-15, 10000);
-
+				
 				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
 				{
 					throw std::invalid_argument(
 						"Market quote is not finite");
 				}
+				
 				const double denominator =
 					std::max(std::abs(marketQuote), 1e-8);
 				double modelQuote = root;
@@ -282,7 +283,7 @@ namespace Quant
 				double relativeResidual = absoluResidual / denominator;
 				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
 				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::OIS,marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				RepricingResult r{ QuoteType::OIS,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
 				results.push_back(r);
 
 			}

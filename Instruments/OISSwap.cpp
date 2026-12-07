@@ -68,6 +68,10 @@ namespace Quant {
 
             pvOvernight += cashFlow.couponAmount * df;
         }
+
+        double totalAlpha = 0.0;
+
+
         return pvOvernight;
     }
 

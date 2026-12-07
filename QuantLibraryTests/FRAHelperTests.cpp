@@ -104,6 +104,8 @@ namespace QuantLibraryTests
             const Date startDate(5, 7, 2026);
             const Date point2Date(5, 10, 2026);
             const Date maturityDate(5, 1, 2027);
+            const Period startPeriod{ 6,UnitPeriod::M };
+            const Period maturityPeriod{ 1,UnitPeriod::Y };
 
             const double df1 = 0.99;
             const double df2 = 0.96;
@@ -145,7 +147,7 @@ namespace QuantLibraryTests
                 "EURIBOR3M",
                 dayCounter,
                 DayCounter::DayCountConvention::Actual360, 
-                BusinessDayConvention::ModifiedFollowing);
+                BusinessDayConvention::ModifiedFollowing, startPeriod, maturityPeriod);
 
             const FRAHelper helper(fra, curve);
 

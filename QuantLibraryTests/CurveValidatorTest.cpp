@@ -69,16 +69,16 @@ namespace QuantLibraryTests
 
                 Period tenor = StringTenorToPeriod(ois);
                 Period annually{ 1,UnitPeriod::Y };
-                Date maturityDate = startDate.addPeriod(tenor);
+                Date maturityDate = calendar.adjust(QuoteDate.addPeriod(tenor), businessDayConvention);
                 Schedule schedule(
                     startDate,
                     maturityDate,
-                    tenor,
+                    annually,
                     calendar,
                     businessDayConvention,
                     DateGenerationRule::Forward,
                     false);
-                auto oisQuote = std::make_shared<OISQuote>(QuoteDate, startDate, maturityDate, ois.bid, ois.ask, tenor, index, dayCounterFixed, dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, annually, annually);
+                auto oisQuote = std::make_shared<OISQuote>(QuoteDate, startDate, maturityDate, ois.bid, ois.ask, annually, index, dayCounterFixed, dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, annually, annually,tenor);
                 OISQuotes.push_back(oisQuote);
             }
             return OISQuotes;
@@ -119,8 +119,9 @@ namespace QuantLibraryTests
                         ? referenceDate
                         : calendar.adjust(quoteDate, businessDayConvention);
 
-                    Date maturityDate = startDate.addPeriod(maturityTenor);
-                    auto quote = std::make_shared<DepositQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention);
+                    //Date startDate = calendar.adjust(quoteDate, businessDayConvention); //     startDate= Spot(J+2) 
+                    Date maturityDate = calendar.adjust(quoteDate.addPeriod(maturityTenor), businessDayConvention);
+                    auto quote = std::make_shared<DepositQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention,maturityTenor);
                     if (!quote)
                     {
                         throw std::invalid_argument(" Quote not valide");
@@ -133,9 +134,9 @@ namespace QuantLibraryTests
                 {
                     Date quoteDateAdj = calendar.adjust(quoteDate, businessDayConvention);
                     Period startTenor = StringTenorToPeriod(ibor.startTenor);
-                    Date startDate = quoteDateAdj.addPeriod(startTenor); //     startDate= Spot(J+2) 
-                    Date maturityDate = quoteDateAdj.addPeriod(maturityTenor);
-                    auto quote = std::make_shared<FRAQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention);
+                    Date startDate = calendar.adjust(quoteDate.addPeriod(startTenor), businessDayConvention); //     startDate= Spot(J+2) 
+                    Date maturityDate = calendar.adjust(quoteDate.addPeriod(maturityTenor), businessDayConvention);
+                    auto quote = std::make_shared<FRAQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask, "EURIBOR 3M", dayCounterFixed, conventionFixed, businessDayConvention,startTenor,maturityTenor);
                     if (!quote)
                     {
                         throw std::invalid_argument(" Quote not valide");
@@ -147,11 +148,11 @@ namespace QuantLibraryTests
 
                 case QuoteType::Swap:
                 {
-                    // Period maturityDate = StringTenorToPeriod(ibor.maturityTenor);
+                    //Period maturityDate = StringTenorToPeriod(ibor.maturityTenor);
                     Period fixedAccrualTenor = StringTenorToPeriod(ibor.fixedFrequency);
                     Period floatingAccrualTenor = StringTenorToPeriod(ibor.floatingFrequency);
                     Date startDate = calendar.adjust(quoteDate, businessDayConvention); //     startDate= Spot(J+2) 
-                    Date maturityDate = startDate.addPeriod(maturityTenor);
+                    Date maturityDate = calendar.adjust(quoteDate.addPeriod(maturityTenor), businessDayConvention);
                     Schedule scheduleFixed(
                         startDate,
                         maturityDate,
@@ -170,7 +171,7 @@ namespace QuantLibraryTests
                         false);
                     auto quote = std::make_shared<IRSQuote>(quoteDate, startDate, maturityDate, ibor.bid, ibor.ask,
                         fixedAccrualTenor, floatingAccrualTenor, index, dayCounterFixed,
-                        dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, fixedAccrualTenor, floatingAccrualTenor);
+                        dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, fixedAccrualTenor, floatingAccrualTenor,maturityTenor);
                     if (!quote)
                     {
                         throw std::invalid_argument(" Quote not valide");

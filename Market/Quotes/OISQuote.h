@@ -15,7 +15,7 @@ namespace Quant
 	public:
 		OISQuote(const Date& quoteDate, const Date& startDate, const Date& maturity, double bid, double ask,
 			const Period& fixedAccrualFrequency, std::shared_ptr<const OvernightIndex> index, const DayCounter& fixedLegDayCounter, const DayCounter& floatingLegDayCounter,
-			DayCounter::DayCountConvention fixedConvention, DayCounter::DayCountConvention floatingConvention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency ):	
+			DayCounter::DayCountConvention fixedConvention, DayCounter::DayCountConvention floatingConvention, BusinessDayConvention businessDayConvention, const Period& fixedPaymentFrequency, const Period& floatingPaymentFrequency, const Period& maturityTenor):
 			MarketQuote(quoteDate,
 			startDate,
 			maturity,
@@ -30,7 +30,8 @@ namespace Quant
 			fixedConvention_(fixedConvention),
 			floatingConvention_(floatingConvention),
 			fixedPaymentFrequency_(fixedPaymentFrequency),
-			floatingPaymentFrequency_(floatingPaymentFrequency)
+			floatingPaymentFrequency_(floatingPaymentFrequency),
+			maturityTenor_(maturityTenor)
 
 		{
 			if (!index_)
@@ -45,6 +46,7 @@ namespace Quant
 		const DayCounter& floatingLegDayCounter() const { return floatingLegDayCounter_; }
 		const DayCounter::DayCountConvention fixedConvention() const { return fixedConvention_; }
 		const DayCounter::DayCountConvention floatingConvention() const { return floatingConvention_; }
+		const Period& maturityTenor() const { return maturityTenor_; }
 
 		
 		const std::shared_ptr<const OvernightIndex>& index() const
@@ -60,5 +62,6 @@ namespace Quant
 		DayCounter::DayCountConvention floatingConvention_;
 		DayCounter fixedLegDayCounter_;
 		DayCounter floatingLegDayCounter_;
+		Period maturityTenor_;
 	};
 }

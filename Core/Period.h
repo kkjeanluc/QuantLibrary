@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 namespace Quant
 {
 	enum class UnitPeriod
@@ -15,6 +16,8 @@ namespace Quant
 		Period(int length, UnitPeriod periodicity);
 		int length() const;		
 		 UnitPeriod periodicity() const;
+		 std::string periodicityToString() const;
+		 std::string periodToString() const;
 	
 	private:
 		int length_;

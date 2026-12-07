@@ -9,6 +9,9 @@ namespace Quant
 	struct RepricingResult
 	{
 		QuoteType instrument;
+		std::string startTenor;
+		std::string maturityTenor;
+		std::string indexName;		
 		double marketQuote;
 		double modelQuote;
 		double absoluResidual;

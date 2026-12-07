@@ -78,7 +78,7 @@ namespace QuantLibraryTests
             Date referenceDate(25, 11, 2026);
             Date QuoteDate(25, 11, 2026);
             TARGETCalendar calendar;
-            Date startDate = calendar.adjust(QuoteDate + 2, businessDayConvention);  //     startDate= Spot(J+2)          
+            Date startDate = calendar.adjust(QuoteDate, businessDayConvention);  //     startDate= Spot(J+2)          
             
             std::shared_ptr<const OvernightIndex> index = std::make_shared<ESTR>(dayCounterIndex, conventionIndex);
 
@@ -89,17 +89,17 @@ namespace QuantLibraryTests
             {
 
                 Period tenor = StringTenorToPeriod(ois);
-                Period annually{ 1,UnitPeriod::Y };
-                Date maturityDate = startDate.addPeriod(tenor);
+                Period annually{ 1,UnitPeriod::Y };// Fréquence de paiement et de capitalisation des intérets sont ici identiques et annuels
+                Date maturityDate = calendar.adjust(QuoteDate.addPeriod(tenor), businessDayConvention);
                 Schedule schedule(
                     startDate,
                     maturityDate,
-                    tenor,
+                    annually,
                     calendar,
                     businessDayConvention,
                     DateGenerationRule::Forward,
                     false);
-                auto oisQuote = std::make_shared<OISQuote>( QuoteDate,startDate,maturityDate,ois.bid,ois.ask,tenor,index,dayCounterFixed,dayCounterFloating,conventionFixed,conventionFloating,businessDayConvention,annually,annually );
+                auto oisQuote = std::make_shared<OISQuote>(QuoteDate, startDate, maturityDate, ois.bid, ois.ask, annually, index, dayCounterFixed, dayCounterFloating, conventionFixed, conventionFloating, businessDayConvention, annually, annually, tenor);
                 OISQuotes.push_back(oisQuote);
             };
 
@@ -111,11 +111,11 @@ namespace QuantLibraryTests
 
                Period tenor = StringTenorToPeriod(ois);
                Period annually{ 1,UnitPeriod::Y };
-               Date maturityDate = startDate.addPeriod(tenor);
+               Date maturityDate = calendar.adjust(QuoteDate.addPeriod(tenor), businessDayConvention);
                Schedule schedule(
                    startDate,
                    maturityDate,
-                   tenor,
+                   annually,
                    calendar,
                    businessDayConvention,
                    DateGenerationRule::Forward,
@@ -125,7 +125,7 @@ namespace QuantLibraryTests
                OISSwap oISSwap{ fixedleg ,overnightLeg,1,curve };
                Errors e{ ois.tenor,oISSwap.npv() };
                errorsNPV.push_back(e);
-               Assert::AreEqual(0.0, oISSwap.npv(), 1.e-05,(L"Swap tenor " + std::wstring(ois.tenor.begin(), ois.tenor.end())+L"n'est pas zero").c_str());
+              Assert::AreEqual(0.0, oISSwap.npv(), 1.e-05,(L"Swap tenor " + std::wstring(ois.tenor.begin(), ois.tenor.end())+L"n'est pas zero").c_str());
 
            }
 

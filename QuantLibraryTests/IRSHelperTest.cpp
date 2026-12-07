@@ -172,7 +172,7 @@ namespace QuantLibraryTests
 
 								IRSQuote iRS{dateQuote, startDate,endDate ,0.01,0.03,fixedAccrualTenor,floatingAccrualTenor,
 									Ebor3M,dayCounterFixed,dayCounterFloating,conventionFixed,conventionFloating,
-									businessDayConvention,fixedPayment,floatPayment };
+									businessDayConvention,fixedPayment,floatPayment,maturity };
 								Schedule scheduleFixed{ startDate,endDate,fixedAccrualTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
 								Schedule scheduleFloating{ startDate,endDate,floatingAccrualTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
 

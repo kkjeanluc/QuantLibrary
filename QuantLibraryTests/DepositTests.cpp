@@ -25,6 +25,7 @@ namespace QuantLibraryTests
             Date referenceDate(15, 10, 2026);
             Date startDate(15, 10, 2026);
             Date maturityDate(15, 1, 2027);
+            Period maturityPeriod{ 3,UnitPeriod::M };
 
             DayCounter dayCounter;
             
@@ -44,7 +45,8 @@ namespace QuantLibraryTests
                 "EURIBOR3M",
                 dayCounter,
                 DayCounter::DayCountConvention::Actual360,
-                BusinessDayConvention::ModifiedFollowing
+                BusinessDayConvention::ModifiedFollowing,
+                maturityPeriod
             );
 
 
@@ -92,6 +94,7 @@ namespace QuantLibraryTests
             Date referenceDate(15, 10, 2026);
             Date startDate(15, 10, 2026);
             Date maturityDate(15, 1, 2027);
+            Period maturityPeriod{3,UnitPeriod::M};
             DayCounter dayCounter;
 
             std::shared_ptr<const Calendar> calendar =
@@ -107,7 +110,8 @@ namespace QuantLibraryTests
                     "EURIBOR3M",
                     dayCounter,
                     DayCounter::DayCountConvention::Actual360,
-                    BusinessDayConvention::ModifiedFollowing
+                    BusinessDayConvention::ModifiedFollowing,
+                    maturityPeriod
                 )
 
             );
@@ -122,6 +126,7 @@ namespace QuantLibraryTests
             Date referenceDate(1, 1, 2026);
             Date startDate(1, 1, 2026);
             Date maturityDate(31, 1, 2026);
+            Period maturityPeriod{ 1,UnitPeriod::M };
 
             DayCounter dayCounter;
             DayCounter::DayCountConvention convention= DayCounter::DayCountConvention::Actual360;
@@ -136,7 +141,7 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                convention, BusinessDayConvention::ModifiedFollowing);
+                convention, BusinessDayConvention::ModifiedFollowing, maturityPeriod);
 
             const double expected =
                 static_cast<double>(maturityDate - startDate) / 360.0;
@@ -149,7 +154,7 @@ namespace QuantLibraryTests
             Date referenceDate(1, 1, 2026);
             Date startDate(31, 1, 2027);
             Date maturityDate(28, 2, 2027);
-
+            Period maturityPeriod{ 1,UnitPeriod::M };
             DayCounter dayCounter;
             DayCounter::DayCountConvention convention = DayCounter::DayCountConvention::Actual360;
             DepositQuote deposit(
@@ -160,7 +165,7 @@ namespace QuantLibraryTests
                 0.03,
                 "EURIBOR3M",
                 dayCounter,
-                DayCounter::DayCountConvention::Actual360, BusinessDayConvention::ModifiedFollowing);
+                DayCounter::DayCountConvention::Actual360, BusinessDayConvention::ModifiedFollowing, maturityPeriod);
 
             std::vector<CurvePoint> points =
             {

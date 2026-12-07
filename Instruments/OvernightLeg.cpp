@@ -87,10 +87,10 @@ namespace Quant
         }
 
         const double couponRate =
-            (compoundFactor - 1.0+spread_ * totalYearFraction) / totalYearFraction;
+            (compoundFactor - 1.0) / totalYearFraction + spread_;
 
         const double couponAmount =
-            nominal * couponRate;
+            nominal * couponRate* totalYearFraction;
   
 
         return CashFlow{
