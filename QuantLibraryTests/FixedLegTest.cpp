@@ -35,7 +35,6 @@ namespace QuantLibraryTests
             Date maturityDate(28, 02, 2027);
 
             DayCounter dayCounter;
-            DayCounter::DayCountConvention convention;
             Period tenor = Period(3, UnitPeriod::M);
             std::shared_ptr<const Calendar> calendar;
             calendar = std::make_shared<TARGETCalendar>();

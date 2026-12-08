@@ -132,6 +132,9 @@
     <ClCompile Include="Curves\InterChangeCurve.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
+    <ClCompile Include="Utilities\CalibrationResultsExporter.h">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Products\Option.h">
@@ -305,5 +308,13 @@
     <ClInclude Include="Curves\InterChangeCurve.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Data\Results\result_discountRates.csv" />
+    <None Include="Data\Results\result_forwardRates.csv" />
+    <None Include="Data\Results\result_IBORCurve.csv" />
+    <None Include="Data\Results\result_OISCurve.csv" />
+    <None Include="Data\Market\EUR_ESTR_OIS_Market_Quotes.csv" />
+    <None Include="Data\Market\IBORBootstrapper_MarketQuotes.csv" />
   </ItemGroup>
 </Project>

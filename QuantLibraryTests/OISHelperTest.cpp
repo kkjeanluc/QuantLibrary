@@ -43,7 +43,10 @@ namespace QuantLibraryTests
 			{
 			case UnitPeriod::Y: return 12;
 			case UnitPeriod::M: return 1;
+			default:
+				throw std::invalid_argument("The frequency should be a month or a year");
 			}
+		
 		};
 		TEST_METHOD(OISHelper_SingleCoupon)
 		{

@@ -74,7 +74,7 @@ namespace QuantLibraryTests
 			//OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,tenor,tenor };
 			Schedule scheduleFixed{ startDate,endDate,fixedTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
 			Schedule scheduleFloating{ startDate,endDate,floatingTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
-			double rate;
+			
 			FixedLeg fixedLeg{ scheduleFixed ,0.027,dayCounter ,conventionFixed };
 			FloatingLeg floatingLeg{ scheduleFloating ,dayCounter ,conventionFloating,Euribor_3M };
 
@@ -172,7 +172,7 @@ namespace QuantLibraryTests
 			//OISQuote oIS{ dateQuote, startDate,endDate,0.03,0.04,tenor,estr,dayCounter,convention,tenor,tenor };
 			Schedule scheduleFixed{ startDate,endDate,fixedTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
 			Schedule scheduleFloating{ startDate,endDate,floatingTenor,*calendar,businessDayConvention,DateGenerationRule::Forward };
-			double rate;
+			
 			FixedLeg fixedLeg{ scheduleFixed ,0.027,dayCounter ,conventionFixed };
 			FloatingLeg floatingLeg{ scheduleFloating ,dayCounter ,conventionFloating,Euribor_3M };
 

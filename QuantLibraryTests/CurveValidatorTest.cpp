@@ -8,7 +8,6 @@
 #include "Curves/OISBootstrapper.h"
 #include "Curves/Interpolation.h"
 #include "Curves/CurveValidator.h"
-#include "Curves/IBORBoostrapper.h"
 #include "Market/Quotes/IRSQuote.h"
 #include "Market/Quotes/FRAQuote.h"
 #include "Market/Quotes/DepositQuote.h"
@@ -18,6 +17,7 @@
 #include "InterestRateIndexes/Euribor3M.h"
 #include "Instruments/OvernightLeg.h"
 #include "Utilities/CsvReader.h"
+#include "Utilities/CalibrationResultsExporter.h"
 #include "Core/Date.h"
 #include "Core/Calendar.h"
 #include "Core/DayCounter.h"
@@ -44,7 +44,7 @@ namespace QuantLibraryTests
         std::vector<std::shared_ptr<const MarketQuote>> oISQuotesLoading()
         {
              BusinessDayConvention businessDayConvention = BusinessDayConvention::Following;
-            const DayCounter dayCounterCurve;
+            //const DayCounter dayCounterCurve;
             DayCounter::DayCountConvention conventionCurve = DayCounter::DayCountConvention::Actual360;
             const DayCounter dayCounterFloating;
             DayCounter::DayCountConvention conventionFloating = DayCounter::DayCountConvention::Actual360;
@@ -59,7 +59,6 @@ namespace QuantLibraryTests
             Date startDate = calendar.adjust(QuoteDate, businessDayConvention);  //     startDate= Spot(J+2)          
             
             std::shared_ptr<const OvernightIndex> index = std::make_shared<ESTR>(dayCounterIndex, conventionIndex);
-
             std::string path = "C:/Users/kkjea/source/repos/QuantLibrary/Data/Market/EUR_ESTR_OIS_Market_Quotes.csv";
             //std::string path = "C:/Users/kkjea/source/repos/QuantLibrary/Data/Market/EUR_ESTR_OIS_Market_Quotes - Copie.csv";
             std::vector<CsvReader::OISMarketData> oISDatas = CsvReader::readOIS(path);
@@ -87,7 +86,7 @@ namespace QuantLibraryTests
         std::vector<std::shared_ptr<const MarketQuote>> marketQuotesLoading()
         {
             BusinessDayConvention businessDayConvention = BusinessDayConvention::Following;
-            const DayCounter dayCounterCurve;
+           // const DayCounter dayCounterCurve;
             DayCounter::DayCountConvention conventionCurve = DayCounter::DayCountConvention::Actual360;
             const DayCounter dayCounterFloating;
             DayCounter::DayCountConvention conventionFloating = DayCounter::DayCountConvention::Actual360;
@@ -258,8 +257,11 @@ namespace QuantLibraryTests
         {           
                const Curve& discountCurve = DiscountCurveCalibration();
                 const Curve& forwardCurve = ForwardCurveCalibration();
-            auto  r1=   CurveValidator::validateRateCurve(forwardCurve);
-          auto r2=   CurveValidator::validateRateCurve(discountCurve);
+            auto  forwardRates=   CurveValidator::validateRateCurve(forwardCurve);
+          auto discountRates=   CurveValidator::validateRateCurve(discountCurve);
+          CalibrationResultsExporter::exportRateToCsv("C:/Users/kkjea/source/repos/QuantLibrary/Data/Results/result_forwardRates.csv", forwardRates);
+          CalibrationResultsExporter::exportRateToCsv("C:/Users/kkjea/source/repos/QuantLibrary/Data/Results/result_discountRates.csv", discountRates);
+
             
         }
 
@@ -272,12 +274,14 @@ namespace QuantLibraryTests
             // récupération des Quotes de marché qui on servi a construire la courbe OIS 
 
             Date referenceDate(25, 11, 2026);
-            const DayCounter dayCounterCurve;
+           // const DayCounter dayCounterCurve;
             DayCounter::DayCountConvention conventionCurve = DayCounter::DayCountConvention::Actual360;
             const auto& OISQuotes = oISQuotesLoading();
             const auto& iBORQuotes = marketQuotesLoading();
-            auto resultRepricingOIS=   CurveValidator::validateOISCurve(OISQuotes,discountCurve);
+            auto resultRepricingOIS=   CurveValidator::validateOISCurve(OISQuotes,discountCurve);           
             auto resultRepricingQuotes = CurveValidator::validateForwardCurve(iBORQuotes, forwardCurve,discountCurve);
+            CalibrationResultsExporter::exportDFToCsv("C:/Users/kkjea/source/repos/QuantLibrary/Data/Results/result_OISCurve.csv", resultRepricingOIS);
+            CalibrationResultsExporter::exportDFToCsv("C:/Users/kkjea/source/repos/QuantLibrary/Data/Results/result_IBORCurve.csv", resultRepricingQuotes);
 
         }
     };

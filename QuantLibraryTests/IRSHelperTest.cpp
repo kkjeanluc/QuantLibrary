@@ -48,6 +48,8 @@ namespace QuantLibraryTests
 			{
 			case UnitPeriod::Y: return 12;
 			case UnitPeriod::M: return 1;
+			default:
+				throw std::invalid_argument("The frequency should be in years or months");
 			}
 		};
 

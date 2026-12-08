@@ -15,6 +15,7 @@
 #include "Core/TARGETCalendar.h"
 #include "Core/Schedule.h"
 #include "Math/RootFinder.h"
+#include "Utilities/CalibrationResultsExporter.h"
 #include <cmath>
 #include <memory>
 #include <algorithm>
@@ -31,7 +32,8 @@ namespace Quant
 
 		std::vector<CurveReconstructingResult> results;
 		const std::string curveName = "validateRateCurve";
-		constexpr double tolerance = 1e-6;
+		constexpr double toleranceAbs = 1e-10;
+		constexpr double toleranceRel = 1e-08;
 
 		for (const auto& point: discountFactorCurve.curve())		{
 			
@@ -47,9 +49,9 @@ namespace Quant
 				double reconstructDF = point.value;
 				double absoluResidual = originalDF - reconstructDF;
 				double relativeResidual = absoluResidual / originalDF;
-				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
-				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+				bool absResidualTetResult = std::abs(absoluResidual) <= toleranceAbs;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+				CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel };
 				results.push_back(r);
 			}
 			else
@@ -57,9 +59,9 @@ namespace Quant
 			double reconstructDF= discountCurve.valueAt(point.maturity);
 			double absoluResidual = originalDF - reconstructDF;// point.value - discountCurve.valueAt(point.maturity);
 			double relativeResidual = absoluResidual / originalDF;
-			bool absResidualTetResult = std::abs(absoluResidual)<= tolerance;
-			bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-			CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult };
+			bool absResidualTetResult = std::abs(absoluResidual)<= toleranceAbs;
+			bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+			CurveReconstructingResult r{ curveName,originalDF,reconstructDF,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel };
 			results.push_back(r);
 			}
 		}
@@ -71,7 +73,8 @@ namespace Quant
 	std::vector<RepricingResult>  CurveValidator::validateForwardCurve(
 		const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& forwardCurve, const Curve& discountCurve)
 	{
-		constexpr double tolerance = 1e-10;
+		 double toleranceAbs = 1e-10;
+		 double toleranceRel = 1e-08;
 		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
 		DayCounter dayCountIndex;
@@ -112,9 +115,9 @@ namespace Quant
 				double modelQuote = (df1 / df2 - 1) / alpha;
 				double absoluResidual = marketQuote - modelQuote;
 				double relativeResidual = absoluResidual / denominator;
-				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
-				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::Deposit,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
+				bool absResidualTetResult = std::abs(absoluResidual) <= toleranceAbs;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+				RepricingResult r{ quoteAdj.quoteTypeInString(),"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel};
 				results.push_back(r);
 				break;
 			}
@@ -147,9 +150,9 @@ namespace Quant
 				double modelQuote = (df1 / df2 - 1) / alpha;
 				double absoluResidual = marketQuote - modelQuote;
 				double relativeResidual = absoluResidual / denominator;
-				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
-				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::FRA,quoteAdj.startTenor().periodToString(),quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
+				bool absResidualTetResult = std::abs(absoluResidual) <= toleranceAbs;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+				RepricingResult r{ quoteAdj.quoteTypeInString(),quoteAdj.startTenor().periodToString(),quoteAdj.maturityTenor().periodToString(),quoteAdj.indexName(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel };
 				results.push_back(r);
 
 				break;
@@ -203,15 +206,16 @@ namespace Quant
 				double modelQuote = root;
 				double absoluResidual = marketQuote - modelQuote;
 				double relativeResidual = absoluResidual / denominator;
-				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
-				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::Swap,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
+				bool absResidualTetResult = std::abs(absoluResidual) <= toleranceAbs;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+				RepricingResult r{ quoteAdj.quoteTypeInString(),"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel };
 				results.push_back(r);
 				break;
 			}
 			}
 		}
-		return results;
+			
+			return results;
 	}
 	 
 	//std::vector<RepricingResult>  CurveValidator::validateOISCurve(
@@ -219,7 +223,8 @@ namespace Quant
 		std::vector<RepricingResult>  CurveValidator::validateOISCurve(
 			const std::vector<std::shared_ptr<const MarketQuote>>& quotes, const Curve& discountCurve)
 	 {
-		constexpr double tolerance = 1e-10;
+			double toleranceAbs = 1e-10;
+			double toleranceRel = 1e-08;
 		std::shared_ptr<Calendar> calendar = std::make_shared<TARGETCalendar>();
 		DayCounter::DayCountConvention conventionIndex = DayCounter::DayCountConvention::Actual360;
 		DayCounter dayCountIndex;
@@ -267,7 +272,7 @@ namespace Quant
 						"OIS par rate is not bracketed");
 				}
 
-				double root = RootFinder::bisectionFunction(function, lowerBound, upperBound, 1.e-15, 10000);
+				double root = RootFinder::bisectionFunction(function, lowerBound, upperBound, 1.e-15, 100);
 				
 				double marketQuote = quoteAdj.mid();
 				if (!std::isfinite(marketQuote))
@@ -281,9 +286,9 @@ namespace Quant
 				double modelQuote = root;
 				double absoluResidual = marketQuote - modelQuote;
 				double relativeResidual = absoluResidual / denominator;
-				bool absResidualTetResult = std::abs(absoluResidual) <= tolerance;
-				bool relativeResidualTetResult = std::abs(relativeResidual) <= tolerance;
-				RepricingResult r{ QuoteType::OIS,"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,relativeResidualTetResult};
+				bool absResidualTetResult = std::abs(absoluResidual) <= toleranceAbs;
+				bool relativeResidualTetResult = std::abs(relativeResidual) <= toleranceRel;
+				RepricingResult r{ quoteAdj.quoteTypeInString(),"N/A",quoteAdj.maturityTenor().periodToString(),quoteAdj.index()->name(),marketQuote,modelQuote,absoluResidual,relativeResidual,absResidualTetResult,toleranceAbs,relativeResidualTetResult,toleranceRel};
 				results.push_back(r);
 
 			}
@@ -292,8 +297,9 @@ namespace Quant
 				throw std::invalid_argument("Only OIS instrument are required for OIS Curve validation");
 			}
 		}
-					
+
 		return results;
+	
 	 }
 	
 

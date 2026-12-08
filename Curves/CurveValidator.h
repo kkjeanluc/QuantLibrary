@@ -8,7 +8,7 @@ namespace Quant
 {
 	struct RepricingResult
 	{
-		QuoteType instrument;
+		std::string instrument;
 		std::string startTenor;
 		std::string maturityTenor;
 		std::string indexName;		
@@ -17,17 +17,21 @@ namespace Quant
 		double absoluResidual;
 		double relativeResidual;
 		bool absResidualTetResult;
+		double absResidualTol;
 		bool relativeResidualTetResult;
+		double relativeResidualTol;
 	};
 	struct CurveReconstructingResult
 	{
-		std::string CurveName;
+		std::string curveName;
 		double originalDF;
 		double reconstructDF;
 		double absoluResidual;
 		double relativeResidual;
 		bool absResidualTetResult;
+		double absResidualTol;
 		bool relativeResidualTetResult;
+		double relativeResidualTol;
 
 	};
 

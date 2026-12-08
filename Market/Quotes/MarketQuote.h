@@ -2,6 +2,8 @@
 #include "Core/Date.h"
 #include "Core/DayCounter.h"
 #include "Core/BusinessDayConvention.h"
+#include <stdexcept>
+#include <string>
 namespace Quant
 {	
 	enum class QuoteType {
@@ -34,6 +36,19 @@ namespace Quant
 		const Date& quoteMaturity() const  { return quoteMaturity_; }
 		const Date& quoteStartDate() const { return quoteStartDate_; }
 		QuoteType quoteType() const { return quoteType_; }
+		std::string quoteTypeInString() const {
+			switch (quoteType_)
+			{
+			case QuoteType::Deposit: return "Deposit";
+			case QuoteType::FRA: return "FRA";
+			case QuoteType::Swap: return "Swap";
+			case QuoteType::OIS: return "OIS";
+			case QuoteType::Option: return "Option";
+			case QuoteType::Swaption: return "Swaption";
+			default:
+				throw std::invalid_argument("This instrument type is not recognized");
+			}
+		}
 		double bid() const { return bid_; }
 		double ask() const { return ask_; }
 		double mid() const { return (bid_+ask_)/2.0; }
